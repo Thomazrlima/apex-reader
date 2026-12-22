@@ -44,3 +44,10 @@ coverage/
 !frontend/fixtures/*.svg
 !frontend/public/fixtures/*.svg
 !fixtures/*.svg
+
+releases/
+cache/
+*.log
+
+frontend/manifest.fixture.json
+*.pyc

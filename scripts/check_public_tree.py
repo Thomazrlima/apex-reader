@@ -7,7 +7,7 @@ import sys
 def check(root):
     paths = subprocess.check_output(["git", "-C", str(root), "ls-files", "-z"]).decode().split("\0")
     forbidden_suffixes = {".png",".jpg",".jpeg",".webp",".avif",".gif",".tiff",".psd",".pdf",".zip",".7z",".rar",".blend",".mp4",".mov",".pem",".key",".p12",".pfx",".crt"}
-    forbidden_parts = {"private","masters","media","release","dist","build","outputs","node_modules",".venv"}
+    forbidden_parts = {"private","masters","media","release","dist","build","outputs","releases","cache","node_modules",".venv"}
     errors = []
     for item in filter(None, paths):
         p = Path(item)
@@ -15,6 +15,8 @@ def check(root):
             errors.append(f"Forbidden tracked path: {item}")
         if p.suffix.lower()==".svg" and not ("fixtures" in p.parts):
             errors.append(f"SVG outside synthetic fixture directory: {item}")
+        if p.name.lower() in {"credentials.json", "secrets.json", "config.private.json"} or p.name.lower().startswith(("credentials-", "secret-")):
+            errors.append(f"Sensitive tracked path: {item}")
         if item.startswith(".github/workflows/"):
             errors.append(f"No active workflows in prototype: {item}")
         full = root / p

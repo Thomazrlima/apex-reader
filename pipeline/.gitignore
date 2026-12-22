@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+cache/
+releases/
+masters/
+*.webp
+*.png
+*.avif
+report*.json
+config*.json
+test-results.txt
