@@ -20,3 +20,7 @@ Leitor web de mangá pensado para celular e desktop: navegação por volume e ca
 - [Contribuição e proteção de conteúdo](CONTRIBUTING.md)
 
 A implementação e qualquer publicação de conteúdo dependem de autorização separada. A escolha de hospedagem permanece aberta.
+
+## Restrições inegociáveis
+**Requisitos obrigatórios (decisão de 22/12/2026):** R$ 0 de custo de hospedagem e distribuição; no máximo **50 MB decimais (50.000.000 bytes) de imagens públicas por volume**, somando capa, páginas narrativas, editoriais, contracapa, thumbnails e quaisquer variantes/fallbacks. Originais privados intactos. Não ativar billing, recarga automática, domínio pago, R2 ou serviço pago. Se a oferta gratuita mudar, atingir cotas ou exigir pagamento, parar e propor alternativa gratuita antes de qualquer mudança. Não há garantia de gratuidade eterna.
+Cloudflare Pages estático gratuito (site e mídia na mesma origem) é a recomendação; GitHub Pages gratuito é alternativa. A seleção de mídia por página deve equilibrar nitidez e orçamento sem publicar variantes pesadas redundantes.

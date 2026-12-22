@@ -25,3 +25,7 @@ Unitários para navegação e manifesto, browser automation Playwright para end-
 - Release: revisão humana de manifesto, checksum, output e autorização; nenhuma fonte privada/publicação automática. Auditar links/assets, rede e responsividade. Apenas após decisão de hospedar habilitar workflow de publicação, com aprovação separada e documentação de rollback.
 
 Testes específicos do menu lateral pin/hide e centro toque (sem conflito com zoom), progresso arrastável com teclado equivalente, offset dupla sem quebra de ordem, fit/resize e alternância de motion. Gate manual e ameaça de previews documentados em [privacidade e release](privacy-release.md). Sem workflow executável ou site publicado neste PR.
+
+## Gate obrigatório de release
+**Requisitos obrigatórios (decisão de 22/12/2026):** R$ 0 de custo de hospedagem e distribuição; no máximo **50 MB decimais (50.000.000 bytes) de imagens públicas por volume**, somando capa, páginas narrativas, editoriais, contracapa, thumbnails e quaisquer variantes/fallbacks. Originais privados intactos. Não ativar billing, recarga automática, domínio pago, R2 ou serviço pago. Se a oferta gratuita mudar, atingir cotas ou exigir pagamento, parar e propor alternativa gratuita antes de qualquer mudança. Não há garantia de gratuidade eterna.
+Verificar relatório de bytes físicos, legibilidade e variantes escolhidas; reprovar CI acima do limite. Zoom usa a melhor variante web autorizada, sem servir original pesado. Nenhum deploy ou pagamento está autorizado por esta documentação.

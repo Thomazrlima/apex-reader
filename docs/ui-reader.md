@@ -40,3 +40,7 @@ Referência visual pública para estudo de organização: [publicação MangaDex
 
 ### Critérios adicionais para teste
 Alternar sidebar pin/hide, centro toque, menu pelo teclado e zoom/drag em touch, orientação e alteração de layout, offset no primeiro par e em final ímpar, capítulos com capa/folha singular, progresso com mouse/teclado/touch, voltar/avançar browser, no-motion sem flicker. Verificar que nenhum botão fica fora da viewport 360 px e que painel aberto não encobre a posição da página ao ser recolhido. Teste de acessibilidade manual do drawer/foco/aria e atalhos; modo long se implementado deve virtualizar sem saltar página.
+
+## Gate obrigatório de release
+**Requisitos obrigatórios (decisão de 22/12/2026):** R$ 0 de custo de hospedagem e distribuição; no máximo **50 MB decimais (50.000.000 bytes) de imagens públicas por volume**, somando capa, páginas narrativas, editoriais, contracapa, thumbnails e quaisquer variantes/fallbacks. Originais privados intactos. Não ativar billing, recarga automática, domínio pago, R2 ou serviço pago. Se a oferta gratuita mudar, atingir cotas ou exigir pagamento, parar e propor alternativa gratuita antes de qualquer mudança. Não há garantia de gratuidade eterna.
+Verificar relatório de bytes físicos, legibilidade e variantes escolhidas; reprovar CI acima do limite. Zoom usa a melhor variante web autorizada, sem servir original pesado. Nenhum deploy ou pagamento está autorizado por esta documentação.

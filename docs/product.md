@@ -20,3 +20,7 @@ Login, entrega paga, comentários, analytics de terceiros, loja, DRM, upload de 
 - Usuário pode usar leitores de tela, teclado e navegação tátil sem depender de gestos ou animação. Foco visível, controles claros em pt-BR.
 - Reabrir na mesma edição preserva a posição; se a página deixar de existir, voltar ao início do capítulo e informar.
 - Uma publicação só pode ser construída a partir de uma lista autorizada; nenhum arquivo privado em `dist`, Git público ou preview. A liberação do site é uma decisão própria, não decorrência do merge de código.
+
+## Restrições obrigatórias
+**Requisitos obrigatórios (decisão de 22/12/2026):** R$ 0 de custo de hospedagem e distribuição; no máximo **50 MB decimais (50.000.000 bytes) de imagens públicas por volume**, somando capa, páginas narrativas, editoriais, contracapa, thumbnails e quaisquer variantes/fallbacks. Originais privados intactos. Não ativar billing, recarga automática, domínio pago, R2 ou serviço pago. Se a oferta gratuita mudar, atingir cotas ou exigir pagamento, parar e propor alternativa gratuita antes de qualquer mudança. Não há garantia de gratuidade eterna.
+- A liberação falha se o orçamento agregado exceder o teto. A qualidade (lettering, hachuras, cor) permanece critério editorial; se o teto só couber degradando a leitura, não publicar.

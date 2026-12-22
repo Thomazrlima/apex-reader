@@ -215,7 +215,9 @@
         "title",
         "ordinal",
         "chapters",
-        "pages"
+        "pages",
+        "assetBudgetBytes",
+        "assetBytesTotal"
       ],
       "properties": {
         "id": {
@@ -242,6 +244,16 @@
           "items": {
             "$ref": "#/$defs/page"
           }
+        },
+        "assetBudgetBytes": {
+          "const": 50000000,
+          "description": "Teto decimal de todos os arquivos de imagem públicos atribuídos ao volume."
+        },
+        "assetBytesTotal": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 50000000,
+          "description": "Total declarado de paths únicos; CI deve verificar os bytes físicos e imagens auxiliares."
         }
       }
     }

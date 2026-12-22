@@ -10,3 +10,7 @@ Este é o repositório público de planejamento/código do leitor, não o acervo
 - A licença de código e direitos do conteúdo serão definidos separadamente; este repositório público não concede uma licença sobre o mangá. Não incluir uma licença presumida para a obra.
 
 Relate falhas por issue, sem anexar arquivos privados; quando necessário, trate evidências sensíveis por canal privado aprovado.
+
+## Gate obrigatório de release
+**Requisitos obrigatórios (decisão de 22/12/2026):** R$ 0 de custo de hospedagem e distribuição; no máximo **50 MB decimais (50.000.000 bytes) de imagens públicas por volume**, somando capa, páginas narrativas, editoriais, contracapa, thumbnails e quaisquer variantes/fallbacks. Originais privados intactos. Não ativar billing, recarga automática, domínio pago, R2 ou serviço pago. Se a oferta gratuita mudar, atingir cotas ou exigir pagamento, parar e propor alternativa gratuita antes de qualquer mudança. Não há garantia de gratuidade eterna.
+Verificar relatório de bytes físicos, legibilidade e variantes escolhidas; reprovar CI acima do limite. Zoom usa a melhor variante web autorizada, sem servir original pesado. Nenhum deploy ou pagamento está autorizado por esta documentação.

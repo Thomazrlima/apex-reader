@@ -31,3 +31,7 @@ Site estático: índice → reader state → mídia responsiva
 
 ## Segurança
 Nenhum segredo ou URL de fonte privada no browser, bundle ou manifesto. Inputs tratados como dados, não HTML; rejeitar esquemas e traversal; política de dependências mínima, CSP compatível com o provedor posteriormente. Publicar assets significa torná-los acessíveis publicamente; cache/offline não é DRM. Não colocar obras inéditas no Git público por acreditar que `.gitignore` ou branch as protegem.
+
+## Gate obrigatório de release
+**Requisitos obrigatórios (decisão de 22/12/2026):** R$ 0 de custo de hospedagem e distribuição; no máximo **50 MB decimais (50.000.000 bytes) de imagens públicas por volume**, somando capa, páginas narrativas, editoriais, contracapa, thumbnails e quaisquer variantes/fallbacks. Originais privados intactos. Não ativar billing, recarga automática, domínio pago, R2 ou serviço pago. Se a oferta gratuita mudar, atingir cotas ou exigir pagamento, parar e propor alternativa gratuita antes de qualquer mudança. Não há garantia de gratuidade eterna.
+Verificar relatório de bytes físicos, legibilidade e variantes escolhidas; reprovar CI acima do limite. Zoom usa a melhor variante web autorizada, sem servir original pesado. Nenhum deploy ou pagamento está autorizado por esta documentação.
