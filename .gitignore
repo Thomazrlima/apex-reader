@@ -1,4 +1,4 @@
-# Local secrets and private editorial input
+# Ambiente local e entradas editoriais privadas
 .env
 .env.*
 !.env.example
@@ -8,11 +8,15 @@ masters/
 exports-private/
 *.pem
 *.key
-# Generated assets and build outputs (publish only after review)
+# Dependências, testes e saídas geradas (não publicar por padrão)
 node_modules/
 dist/
 build/
 coverage/
 .cache/
+playwright-report/
+test-results/
+public/media/
+assets/generated/
 .DS_Store
 Thumbs.db
