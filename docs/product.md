@@ -8,7 +8,8 @@ Uma experiência de leitura web confortável e leve, com prioridade para a pági
 2. Página única em celular e opção de duas páginas em desktop, com leitura RTL de mangá. Capa, créditos e elementos marcados como singulares não são emparelhados artificialmente.
 3. Avançar/recuar por botões, toque/deslize e teclado; seletor de página/capítulo, indicador de progresso sem contar a capa como página narrativa.
 4. Modo ajuste ao quadro, zoom sem recorte destrutivo, fundo discreto e controle de animação. Retomar a última posição localmente; sem cadastro.
-5. Carregamento responsivo por tamanho, pequenas antecipações controladas, carregamento/error states e opção de tentar novamente. Sem tela vazia em URL inválida.
+5. Menu lateral direito recolhível/fixável, controles de posição e estilo do progresso, scrubber acessível, preferências de fit/zoom. Modos continuous long/wide e offset avançado são incrementos após testar single/double.
+6. Carregamento responsivo por tamanho, pequenas antecipações controladas, carregamento/error states e opção de tentar novamente. Sem tela vazia em URL inválida.
 
 ## Fora do MVP
 Login, entrega paga, comentários, analytics de terceiros, loja, DRM, upload de originais, conversão dinâmica no navegador, servidor de autenticação, aplicativo nativo. PWA/offline completa é opcional, após validar o MVP e custo de armazenamento. Não há promessa de domínio próprio ou hospedagem escolhida.

@@ -54,7 +54,7 @@
       "properties": {
         "path": {
           "type": "string",
-          "pattern": "^(?:[a-z0-9][a-z0-9_-]*/)+[a-z0-9][a-z0-9._-]*\\\\.(?:avif|webp|png|jpg)$"
+          "pattern": "^(?:[a-z0-9][a-z0-9_-]*/)+[a-z0-9][a-z0-9._-]*[.](?:avif|webp|png|jpg)$"
         },
         "format": {
           "enum": [

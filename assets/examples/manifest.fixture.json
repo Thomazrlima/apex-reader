@@ -26,11 +26,19 @@
           "alt": "Capa fictícia de teste, sem arte real.",
           "variants": [
             {
-              "path": "media/fixture/cover-768.webp",
+              "path": "media/fixture/cover-850.webp",
               "format": "webp",
-              "width": 768,
-              "height": 1152,
+              "width": 850,
+              "height": 1275,
               "bytes": 123456,
+              "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+            },
+            {
+              "path": "media/fixture/cover-1024.webp",
+              "format": "webp",
+              "width": 1024,
+              "height": 1536,
+              "bytes": 234567,
               "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
             },
             {
@@ -61,11 +69,19 @@
           "alt": "Primeira página sintética de teste.",
           "variants": [
             {
-              "path": "media/fixture/p01-768.webp",
+              "path": "media/fixture/p01-850.webp",
               "format": "webp",
-              "width": 768,
-              "height": 1152,
+              "width": 850,
+              "height": 1275,
               "bytes": 123456,
+              "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+            },
+            {
+              "path": "media/fixture/p01-1024.webp",
+              "format": "webp",
+              "width": 1024,
+              "height": 1536,
+              "bytes": 234567,
               "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
             },
             {
@@ -96,11 +112,19 @@
           "alt": "Segunda página sintética de teste.",
           "variants": [
             {
-              "path": "media/fixture/p02-768.webp",
+              "path": "media/fixture/p02-850.webp",
               "format": "webp",
-              "width": 768,
-              "height": 1152,
+              "width": 850,
+              "height": 1275,
               "bytes": 123456,
+              "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+            },
+            {
+              "path": "media/fixture/p02-1024.webp",
+              "format": "webp",
+              "width": 1024,
+              "height": 1536,
+              "bytes": 234567,
               "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
             },
             {

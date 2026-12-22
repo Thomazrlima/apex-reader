@@ -13,6 +13,8 @@ Leitor web de mangá pensado para celular e desktop: navegação por volume e ca
 - [Desempenho, cache e qualidade](docs/performance.md)
 - [Plano de testes e CI](docs/testing-ci.md)
 - [ADR de hospedagem estática/CDN](docs/adr/0001-hosting.md)
+- [Comparação de hospedagens gratuitas e projeção de tráfego](docs/hosting-comparison.md)
+- [Privacidade, ameaças e release manual](docs/privacy-release.md)
 - [Backlog e ordem de implementação](docs/roadmap.md)
 - [Contrato do manifesto](assets/schema/manifest.schema.json) e [exemplo fictício](assets/examples/manifest.fixture.json)
 - [Contribuição e proteção de conteúdo](CONTRIBUTING.md)

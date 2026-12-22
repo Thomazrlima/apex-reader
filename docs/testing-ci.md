@@ -23,3 +23,5 @@ Unitários para navegação e manifesto, browser automation Playwright para end-
 ## Portões
 - PR de implementação: testes no nível tocado, descrição de limitações, screenshot apenas sintético; sem arte real.
 - Release: revisão humana de manifesto, checksum, output e autorização; nenhuma fonte privada/publicação automática. Auditar links/assets, rede e responsividade. Apenas após decisão de hospedar habilitar workflow de publicação, com aprovação separada e documentação de rollback.
+
+Testes específicos do menu lateral pin/hide e centro toque (sem conflito com zoom), progresso arrastável com teclado equivalente, offset dupla sem quebra de ordem, fit/resize e alternância de motion. Gate manual e ameaça de previews documentados em [privacidade e release](privacy-release.md). Sem workflow executável ou site publicado neste PR.

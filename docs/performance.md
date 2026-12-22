@@ -12,3 +12,6 @@
 Dispositivo intermediário + Chromium Android, Safari iOS, Firefox desktop. Testar 360×800, 390×844, 768×1024, 1280×720 e 1920×1080; DPR 1/2/3, rotação, modo alto contraste/reduced motion, simulação de 4G e offline. Registrar versão do browser, rede, cache, assets e tempos. Comparar codecs nos mesmos crops; aprovar diferenças à vista. Nunca publicar dados de diagnóstico com conteúdo privado.
 
 Referências: [MDN picture](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/picture), [Web Vitals](https://web.dev/articles/vitals), [MDN reduced motion](https://developer.mozilla.org/en-US/docs/Web/CSS/@media/prefers-reduced-motion).
+
+## Ensaio local agregado e limites da estimativa
+WebP q90 nativo apresentou média 597 kB e versão econômica 850 px 425 kB; ver [metodologia e métricas agregadas](media-pipeline.md#referência-de-quantificação-local-agregada). Em uma conexão nominal de 5 Mbps ou 10 Mbps, 597 kB × 8 ≈ 4,78 Mbit, isto é ≈0,96 s / 0,48 s de transferência ideal por página; 425 kB ≈0,68 s / 0,34 s. Acrescentar RTT, DNS/TLS, protocolos, congestionamento, decode e hardware. Não são medições reais de rede/CDN. O teste futuro compara carregamento frio/quente de ambos formatos e tamanhos, no leitor integral.

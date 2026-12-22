@@ -10,3 +10,12 @@ Milestone lógico MVP, não compromisso de prazo.
 6. **P2 — avaliação de hospedagem e release:** medir tamanho/banda, revisar ADR, autorizar primeira edição e provedor, rollback; PWA opcional depois.
 
 Dependências: 1 → 2 → 3 → 4/5 → 6. Não iniciar transferência de edição real ou habilitar deploy antes da aprovação editorial específica. Documentação não equivale a código implementado.
+
+## Issues de implementação
+
+1. [#1 Contrato e gate de publicação](https://github.com/Thomazrlima/apex-reader/issues/1)
+2. [#2 App estático e biblioteca](https://github.com/Thomazrlima/apex-reader/issues/2)
+3. [#3 Leitor RTL e progresso](https://github.com/Thomazrlima/apex-reader/issues/3)
+4. [#4 Derivados e performance](https://github.com/Thomazrlima/apex-reader/issues/4)
+5. [#5 Testes e acessibilidade](https://github.com/Thomazrlima/apex-reader/issues/5)
+6. [#6 Hospedagem/release](https://github.com/Thomazrlima/apex-reader/issues/6)
