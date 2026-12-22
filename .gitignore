@@ -1,0 +1,18 @@
+# Local secrets and private editorial input
+.env
+.env.*
+!.env.example
+.local/
+private/
+masters/
+exports-private/
+*.pem
+*.key
+# Generated assets and build outputs (publish only after review)
+node_modules/
+dist/
+build/
+coverage/
+.cache/
+.DS_Store
+Thumbs.db
