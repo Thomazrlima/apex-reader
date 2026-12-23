@@ -145,7 +145,13 @@ function library(){
  const cover=ordered[0].pages.find(x=>x.kind==='cover')??sortPages(ordered[0].pages)[0];
  const publishedCounts=ordered.reduce((n,v)=>n+v.chapters.length,0),leafCounts=ordered.reduce((n,v)=>n+v.pages.length,0);
  got('titleFacts').textContent=facts(locale,{volumes:ordered.length,chapters:publishedCounts,leaves:leafCounts});
- renderCover(got('titleCover'),ordered[0],cover);got('titleBackdrop').hidden=locale!==DEFAULT_LOCALE;got('titleBackdrop').src=locale===DEFAULT_LOCALE?variant(cover).path:'';
+ renderCover(got('titleCover'),ordered[0],cover);
+ // The approved cover is shared by all current editions. Keep the decorative backdrop
+ // for an explicitly unchanged translation; never show original lettering for an overlay cover.
+ const coverRecord=pageRecord(ordered[0],cover),backdrop=got('titleBackdrop');
+ const sharedCover=locale===DEFAULT_LOCALE||(coverRecord?.status==='approved'&&coverRecord.disposition==='unchanged');
+ backdrop.hidden=!sharedCover;
+ if(sharedCover){const source=variant(cover).path;if(backdrop.getAttribute('src')!==source)backdrop.src=source;}else backdrop.removeAttribute('src');
  syncTitleBookmark();
  got('titleEdition').textContent=manifest.mode==='fixture'?L('demoEdition'):L('digitalEdition');
  got('aboutAvailable').textContent=got('titleFacts').textContent;
