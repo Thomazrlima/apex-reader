@@ -43,7 +43,7 @@ O APEX Reader é o leitor digital oficial da obra. Sua interface prioriza a pág
 | **Preferências** | Temas, animações opcionais e retomada de leitura no próprio navegador. |
 | **Compartilhamento** | Link da obra ou da página atual, preservando a localização de leitura. |
 
-Não é necessário criar conta para ler. O progresso, a marcação de obra salva e as preferências são armazenados localmente no navegador. A edição em português do Brasil está disponível no [leitor oficial](https://apex-reader-demo-thomaz.admirablepeacock64.chatgpt.site).
+Não é necessário criar conta para ler. O progresso, a marcação de obra salva e as preferências são armazenados localmente no navegador. A edição em português do Brasil e as cinco traduções autorizadas estão disponíveis no [leitor oficial](https://apex-reader-demo-thomaz.admirablepeacock64.chatgpt.site).
 
 > A direção de leitura é configurável; não é necessário espelhar a arte. As páginas preservam a ordem narrativa da edição.
 
@@ -74,7 +74,7 @@ O código do leitor é público. Este repositório não distribui originais do m
 ### Compromissos de distribuição
 
 - Hospedagem e distribuição a **R$ 0**, sem ativar cobrança automática.
-- No máximo **50 MB decimais (50.000.000 bytes) de imagens públicas por volume**, incluindo capas, editoriais, contracapas, thumbnails e variantes.
+- No máximo **50 MB decimais (50.000.000 bytes) da mídia-base por volume**, incluindo capas, editoriais, contracapas, thumbnails e variantes. A base mais a camada de um idioma tem teto de 60 MB, conforme a decisão posterior de localização.
 - Preservação dos originais e publicação somente da edição autorizada.
 - Qualidade visual e navegação rápida, sem substituir a verificação editorial pela compressão ou pelo teste automatizado.
 
@@ -111,6 +111,7 @@ Veja o [guia de testes](docs/testing-ci.md) para o smoke visual e o verificador 
 <details>
 <summary><strong>Produto, engenharia e publicação</strong></summary>
 
+- [Decisões vigentes e gates V23](docs/current-release-decisions.md).
 - [Visão do produto](docs/product.md) e [roadmap](docs/roadmap.md).
 - [Arquitetura](docs/architecture.md) e [decisão de hospedagem](docs/adr/0001-hosting.md).
 - [Interface e acessibilidade](docs/ui-reader.md).

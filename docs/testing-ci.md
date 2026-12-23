@@ -1,6 +1,6 @@
-# Testes e CI planejados
+# Testes e CI
 
-Nenhum workflow executável neste PR, nenhum deploy, nenhum conteúdo editorial real nos testes. Na implementação futura: `npm ci` com lockfile, verificação TypeScript/lint/format, testes unitários, testes de acessibilidade, build estático com fixtures e teste end-to-end no output. Definir versões após revisão. CI em PR e main **somente valida código/fixtures** com permissões mínimas de leitura, sem segredos de mídia, sem publicar previews externos nem disparar deploy. Uma pipeline de release separada somente depois de aprovação editorial e técnica, execução explícita.
+O workflow `reader-validation.yml` executa guarda de privacidade, geração de fixtures sintéticas, testes Node e testes Python de mídia e empacotamento. Não usa npm no runtime, compilação TypeScript ou framework, conforme a arquitetura finalmente adotada. Smoke de navegador é verificação complementar; auditoria automatizada de acessibilidade e testes de desempenho mais extensivos continuam refinamentos. CI em PR e main **somente valida código/fixtures** com permissões mínimas de leitura, sem segredos de mídia, sem publicar previews externos nem disparar deploy. Uma pipeline de release separada somente depois de aprovação editorial e técnica, execução explícita.
 
 ## Matriz inicial
 | Caso | Resultado exigido |
@@ -24,8 +24,8 @@ Unitários para navegação e manifesto, browser automation Playwright para end-
 - PR de implementação: testes no nível tocado, descrição de limitações, screenshot apenas sintético; sem arte real.
 - Release: revisão humana de manifesto, checksum, output e autorização; nenhuma fonte privada/publicação automática. Auditar links/assets, rede e responsividade. Apenas após decisão de hospedar habilitar workflow de publicação, com aprovação separada e documentação de rollback.
 
-Testes específicos do menu lateral pin/hide e centro toque (sem conflito com zoom), progresso arrastável com teclado equivalente, offset dupla sem quebra de ordem, fit/resize e alternância de motion. Gate manual e ameaça de previews documentados em [privacidade e release](privacy-release.md). Sem workflow executável ou site publicado neste PR.
+Testes específicos do menu lateral pin/hide e centro toque (sem conflito com zoom), progresso arrastável com teclado equivalente, offset dupla sem quebra de ordem, fit/resize e alternância de motion. Gate manual e ameaça de previews documentados em [privacidade e release](privacy-release.md). A execução de CI não publica site nem conteúdo. A edição pública vigente foi autorizada separadamente, conforme [decisões V23](current-release-decisions.md).
 
 ## Gate obrigatório de release
 **Requisitos obrigatórios (decisão de 22/12/2026):** R$ 0 de custo de hospedagem e distribuição; no máximo **50 MB decimais (50.000.000 bytes) de imagens públicas por volume**, somando capa, páginas narrativas, editoriais, contracapa, thumbnails e quaisquer variantes/fallbacks. Originais privados intactos. Não ativar billing, recarga automática, domínio pago, R2 ou serviço pago. Se a oferta gratuita mudar, atingir cotas ou exigir pagamento, parar e propor alternativa gratuita antes de qualquer mudança. Não há garantia de gratuidade eterna.
-Verificar relatório de bytes físicos, legibilidade e variantes escolhidas; reprovar CI acima do limite. Zoom usa a melhor variante web autorizada, sem servir original pesado. Nenhum deploy ou pagamento está autorizado por esta documentação.
+Verificar relatório de bytes físicos, legibilidade e variantes escolhidas; reprovar CI acima do limite. Zoom usa a melhor variante web autorizada, sem servir original pesado. O teto de 50 MB vale para a base; o limite posterior para base + camada de idioma é 60 MB, conferido separadamente no release. Nenhum novo deploy ou pagamento está autorizado por esta documentação.
