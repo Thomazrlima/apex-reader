@@ -1,4 +1,4 @@
-import{sortPages,groupsFor,groupAt,pageForGesture,readLocal,writeLocal,validManifest,chapterTarget,volumeTarget,pageFragment,manifestRequest,progressStorageKey,bookmarkFor,resolveBookmark,resolveDeepLink,migrateReaderPreferences,serializeReaderPreferences,stepForSide,chapterScope,chapterEntry,scopedChapterTarget}from './reader-model.mjs';
+import{sortPages,groupsFor,groupAt,pageForGesture,readLocal,writeLocal,validManifest,chapterTarget,volumeTarget,pageFragment,manifestRequest,progressStorageKey,bookmarkFor,resolveBookmark,resolveDeepLink,migrateReaderPreferences,serializeReaderPreferences,stepForSide,chapterScope,chapterEntry,scopedChapterTarget,prefetchAllowed}from './reader-model.mjs';
 import {LOCALES,DEFAULT_LOCALE,LANGUAGE_NAMES,t,number,quantity,facts} from './i18n.mjs';
 import {LocaleRelease,sha256} from './locale-release.mjs';
 import {captureStatic,renderPair} from './localization-dom.mjs';
@@ -27,7 +27,7 @@ const persistPreference=name=>{
 };
 for(const k of Object.keys(defaults)){const v=stored[k];if(choices[k]?.includes(v)||typeof defaults[k]==='boolean'&&typeof v==='boolean')pref[k]=v;}
 document.body.classList.toggle('ui-motion',pref.motion);
-let manifest, vol, scope, pages=[],g=[],gid=0,active,observer,routeRecovery=false,menuSource,preloads=[],lastGesture=0,scrollGuard=0,scrollSyncTimer=0,drawVersion=0;
+let manifest, vol, scope, pages=[],g=[],gid=0,active,observer,routeRecovery=false,menuSource,preloads=[],prefetchWait=null,lastGesture=0,scrollGuard=0,scrollSyncTimer=0,drawVersion=0;
 const readingMode=()=>R.classList.contains('mobile-immersive')?'long':pref.mode;
 const key=()=>progressStorageKey(manifest);
 const progress=()=>{
@@ -140,7 +140,7 @@ function refreshResume(){
  const read=got('titleRead');read.dataset.volume=latest.id;read.dataset.page=resume?.id??current[0].id;iconLabel(read,'book',resume?L('resume',{page:label(resume)}):L('read'));
 }
 function library(){
- observer?.disconnect();stopLocalizedObservers();clearTimeout(scrollSyncTimer);drawVersion++;R.hidden=true;got('library').hidden=false;got('notice').textContent='';
+ stopPrefetch();observer?.disconnect();stopLocalizedObservers();clearTimeout(scrollSyncTimer);drawVersion++;R.hidden=true;got('library').hidden=false;got('notice').textContent='';
  const ordered=[...manifest.volumes].sort((a,b)=>a.ordinal-b.ordinal);refreshResume();
  const cover=ordered[0].pages.find(x=>x.kind==='cover')??sortPages(ordered[0].pages)[0];
  const publishedCounts=ordered.reduce((n,v)=>n+v.chapters.length,0),leafCounts=ordered.reduce((n,v)=>n+v.pages.length,0);
@@ -261,12 +261,12 @@ function localizedFigure(page,lazy){
  const alert=el('div');alert.hidden=true;alert.setAttribute('role','alert');const retry=action('retry',L('retry'));alert.append(el('p',L('imageError')),retry);
  f.append(im);if(overlay)f.append(overlay);f.append(alert);let loading=false;
  const load=async()=>{if(loading)return;loading=true;retry.disabled=true;retry.textContent=L('retrying');
-  try{await renderPair(im,overlay,v,record);if(f.isConnected){const refocus=document.activeElement===retry;alert.hidden=true;if(refocus)S.focus({preventScroll:true});}}
+  try{await renderPair(im,overlay,v,record);if(f.isConnected){pageReady(f);const refocus=document.activeElement===retry;alert.hidden=true;if(refocus)S.focus({preventScroll:true});}}
   catch{if(f.isConnected)alert.hidden=false;}
   finally{loading=false;retry.disabled=false;retry.textContent=L('retry');}
  };
  retry.addEventListener('click',load);
- if(lazy&&'IntersectionObserver'in window){const o=new IntersectionObserver(entries=>{if(entries.some(e=>e.isIntersecting)){o.disconnect();localizedObservers.delete(o);void load();}},{root:S,rootMargin:'800px'});localizedObservers.add(o);o.observe(f);}else queueMicrotask(load);
+ if(lazy&&'IntersectionObserver'in window){const o=new IntersectionObserver(entries=>{if(entries.some(e=>e.isIntersecting)){o.disconnect();localizedObservers.delete(o);void load();}},{root:S,rootMargin:prefetchAllowed(navigator.connection,true)?'800px':'0px'});localizedObservers.add(o);o.observe(f);}else queueMicrotask(load);
  return f;
 }
 function renderCover(old,v,p){
@@ -286,7 +286,7 @@ function figure(page,lazy=false){
  const error=el('div');error.hidden=true;error.setAttribute('role','alert');const retry=action('retry',L('retry'));error.append(el('p',L('imageError')),retry);f.append(im,error);
  let retrying=false;
  const resetRetry=()=>{retrying=false;retry.removeAttribute('aria-disabled');error.removeAttribute('aria-busy');retry.textContent=L('retry');};
- im.onload=()=>{const refocus=document.activeElement===retry;resetRetry();error.hidden=true;im.hidden=false;if(refocus)S.focus({preventScroll:true});};
+ im.onload=()=>{pageReady(f);const refocus=document.activeElement===retry;resetRetry();error.hidden=true;im.hidden=false;if(refocus)S.focus({preventScroll:true});};
  im.onerror=()=>{resetRetry();im.hidden=true;error.hidden=false;};
  retry.addEventListener('click',()=>{
   if(retrying)return;
@@ -331,10 +331,30 @@ function position(save=true){
  got('copyFallback').hidden=true;got('copyStatus').textContent='';
  if(save&&!routeRecovery){writeLocal(key(),{...progress(),[vol.id]:bookmarkFor(active)});writeLocal(key()+'.last-volume',vol.id);setURL();}
 }
+function pageReady(f){f.dataset.loaded='true';f.dispatchEvent(new Event('apex-page-ready',{bubbles:true}));}
+function stopPrefetch(){
+ prefetchWait?.abort();prefetchWait=null;
+ for(const im of preloads)im.removeAttribute('src');
+ preloads=[];
+}
+function scheduleAdjacentPrefetch(version){
+ if(!prefetchAllowed(navigator.connection,true))return;
+ const controller=new AbortController();prefetchWait=controller;
+ const attempt=()=>{
+  if(version!==drawVersion||R.hidden){controller.abort();return;}
+  const figures=[...P.querySelectorAll('figure')];
+  if(!prefetchAllowed(navigator.connection,figures.length>0&&figures.every(f=>f.dataset.loaded==='true')))return;
+  controller.abort();prefetchWait=null;
+  // At most one next group; previous pages have already been viewed.
+  preloads=(g[gid+1]??[]).map(p=>{const im=new Image();im.fetchPriority='low';im.src=variant(p).path;return im;});
+ };
+ P.addEventListener('apex-page-ready',attempt,{signal:controller.signal});attempt();
+}
+navigator.connection?.addEventListener?.('change',()=>{if(!prefetchAllowed(navigator.connection,true))stopPrefetch();});
 function draw(rebuildMenus=false,save=true){
- observer?.disconnect();stopLocalizedObservers();clearTimeout(scrollSyncTimer);const version=++drawVersion;controls();const mode=readingMode(),long=mode==='long'||mode==='wide';g=groupsFor(pages,mode,pref.offset);gid=groupAt(g,active.id);
+ stopPrefetch();observer?.disconnect();stopLocalizedObservers();clearTimeout(scrollSyncTimer);const version=++drawVersion;controls();const mode=readingMode(),long=mode==='long'||mode==='wide';g=groupsFor(pages,mode,pref.offset);gid=groupAt(g,active.id);
  const current=g[gid];P.classList.toggle('rtl',pref.dir==='rtl');P.classList.toggle('long',mode==='long');P.classList.toggle('wide',mode==='wide');P.style.setProperty('--count',current.length);
- let wanted=long?pages:current;P.replaceChildren(...wanted.map((x,i)=>figure(x,long&&Math.abs(i-pages.indexOf(active))>1)));
+ let wanted=long?pages:current;P.replaceChildren(...wanted.map((x,i)=>figure(x,long&&Math.abs(i-pages.indexOf(active))>(prefetchAllowed(navigator.connection,true)?1:0))));
  if(R.classList.contains('mobile-immersive')){
   const next=scopedChapterTarget(manifest.volumes,vol.id,active.id,1),end=el('div',null,'immersive-end');
   end.append(next?action('chapter-next',L('continueChapter',{title:chapterLabel(next.volume,next.chapter)})):el('p',L('endAvailable')));P.append(end);
@@ -342,7 +362,7 @@ function draw(rebuildMenus=false,save=true){
  if(rebuildMenus)jumpMenus();position(save);
  if(long){scrollGuard=performance.now()+250;requestAnimationFrame(()=>{if(version!==drawVersion||R.hidden)return;scrollToPage(active.id,'auto');if(!('IntersectionObserver'in window))return;
  observer=new IntersectionObserver(entries=>{if(version!==drawVersion||R.hidden||!(P.classList.contains('long')||P.classList.contains('wide')))return;if(performance.now()<scrollGuard){scheduleScrollSync();return;}const hit=entries.filter(x=>x.isIntersecting).sort((a,b)=>b.intersectionRatio-a.intersectionRatio)[0];if(hit){active=pages.find(p=>p.id===hit.target.dataset.page)||active;gid=groupAt(g,active.id);position();}}, {root:S,rootMargin:mode==='wide'?'0px -34% 0px -34%':'-25% 0px -45% 0px'});P.querySelectorAll('figure').forEach(e=>observer.observe(e));});}
- else {S.scrollTop=0; S.scrollLeft=0;const adjacent=[...(g[gid-1]??[]).slice(-1),...(g[gid+1]??[]).slice(0,1)];preloads=adjacent.map(p=>{const im=new Image();im.fetchPriority='low';im.src=variant(p).path;return im;});}
+ else {S.scrollTop=0; S.scrollLeft=0;scheduleAdjacentPrefetch(version);}
 }
 // Reconcile scrolls that occur during a programmatic jump; IntersectionObserver
 // need not emit another event once the user stops moving.

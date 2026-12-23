@@ -98,3 +98,14 @@ test('a sole partial chapter includes both ends, spreads remain within scope',()
  const s=chapterScope(v,'leaf-10');assert.equal(s.chapter.id,'chapter-01');
  assert.equal(s.pages.length,7);assert.deepEqual(groupsFor(s.pages,'double').flat().map(p=>p.id),v.pages.map(p=>p.id));
 });
+
+import {prefetchAllowed} from '../reader-model.mjs';
+test('prefetch waits for visible media and respects constrained connections',()=>{
+ assert.equal(prefetchAllowed(undefined,false),false);
+ assert.equal(prefetchAllowed(undefined,true),true);
+ assert.equal(prefetchAllowed({saveData:true,effectiveType:'4g'},true),false);
+ assert.equal(prefetchAllowed({effectiveType:'slow-2g'},true),false);
+ assert.equal(prefetchAllowed({effectiveType:'2g'},true),false);
+ assert.equal(prefetchAllowed({effectiveType:'3g'},true),true);
+ assert.equal(prefetchAllowed({effectiveType:'4g'},false),false);
+});
