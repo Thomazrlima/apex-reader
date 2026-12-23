@@ -134,7 +134,7 @@ function titleChapterList(){
   for(const {c,n}of titleAscending?selection:[...selection].reverse()){
    const ch=el('article',null,'chapter-card'),firstIndex=sorted.findIndex(x=>x.id===c.firstPageId),lastIndex=sorted.findIndex(x=>x.id===c.lastPageId),readIndex=current?sorted.findIndex(x=>x.id===current.id):-1;
    const chapterPages=chapterScope(v,c.firstPageId).pages,started=!!current&&chapterScope(v,current.id).chapter?.id===c.id, button=action('open','');button.dataset.volume=v.id;button.dataset.chapter=c.id;button.dataset.page=chapterEntry(v,c.id).id;
-   const badge=el('span',null,'chapter-language');badge.setAttribute('aria-label','Português (Brasil)');badge.setAttribute('role','img');badge.title='Português (Brasil)';
+   const badge=el('span',null,'chapter-language flag-br');badge.setAttribute('aria-label','Português (Brasil)');badge.setAttribute('role','img');badge.title='Português (Brasil)';
    button.append(badge,el('strong',c.title),uiIcon('right'));
    ch.append(button);const meta=el('div',null,'chapter-meta');meta.append(el('span',chapterPages.length===lastIndex-firstIndex+1?chapterPages.length+' páginas':chapterPages.length+' folhas · '+(lastIndex-firstIndex+1)+' páginas'),el('span',started?'Em leitura':readIndex>lastIndex?'Antes do marcador':'Disponível'));ch.append(meta);cover.append(ch);count++;
   }
