@@ -2,7 +2,7 @@
  * Translated artwork and editorial approval are separate release gates. */
 export const LOCALES=Object.freeze(['pt-BR','en','fr','es','pt-PT','ja-JP']);
 export const DEFAULT_LOCALE='pt-BR';
-export const LANGUAGE_NAMES=Object.freeze({'pt-BR':'Português (Brasil)',en:'English',fr:'Français',es:'Español (Latinoamérica)','pt-PT':'Português (Portugal)','ja-JP':'日本語'});
+export const LANGUAGE_NAMES=Object.freeze({'pt-BR':'Português (Brasil)',en:'English',fr:'Français',es:'Español latino','pt-PT':'Português (Portugal)','ja-JP':'日本語'});
 const messages={
  "readerBrand": [
   "APEX READER",
