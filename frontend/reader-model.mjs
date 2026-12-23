@@ -36,3 +36,27 @@ export function validManifest(m){
   return [...assets.values()].reduce((sum,a)=>sum+a.bytes,0)===v.assetBytesTotal;
  });
 }
+
+
+/** Resolve chapter shortcuts without altering the physical page sequence. */
+export function chapterTarget(volumes,volumeId,pageId,delta){
+ if(![1,-1].includes(delta))return null;
+ const ordered=[...volumes].sort((a,b)=>a.ordinal-b.ordinal);
+ const v=ordered.find(x=>x.id===volumeId);if(!v)return null;
+ const sorted=sortPages(v.pages), page=sorted.find(x=>x.id===pageId);if(!page)return null;
+ const entries=ordered.flatMap(volume=>[...volume.chapters].sort((a,b)=>{
+  const order=id=>volume.pages.find(p=>p.id===id)?.ordinal??Infinity;
+  return order(a.firstPageId)-order(b.firstPageId);
+ }).map(chapter=>({volume,chapter,pageId:chapter.firstPageId})));
+ if(page.chapterId){const current=entries.findIndex(x=>x.volume.id===v.id&&x.chapter.id===page.chapterId);return current<0?null:(entries[current+delta]??null);}
+ // A cover or editorial leaf can be between chapters. Find the neighbor in natural edition order.
+ const candidate=entries.filter(x=>delta>0?(x.volume.ordinal>v.ordinal||(x.volume.id===v.id&&v.pages.find(p=>p.id===x.pageId).ordinal>page.ordinal)):(x.volume.ordinal<v.ordinal||(x.volume.id===v.id&&v.pages.find(p=>p.id===x.pageId).ordinal<page.ordinal)));
+ return (delta>0?candidate[0]:candidate.at(-1))??null;
+}
+export function volumeTarget(volumes,volumeId,delta){
+ if(![1,-1].includes(delta))return null;
+ const sorted=[...volumes].sort((a,b)=>a.ordinal-b.ordinal), i=sorted.findIndex(x=>x.id===volumeId);
+ return i<0?null:(sorted[i+delta]??null);
+}
+export const pageFragment=(volumeId,pageId)=>'#'+encodeURIComponent(volumeId)+'/'+encodeURIComponent(pageId);
+export const manifestRequest=search=>new URLSearchParams(search).get('edition')==='published'?{path:'manifest.json',mode:'published'}:{path:'manifest.fixture.json',mode:'fixture'};

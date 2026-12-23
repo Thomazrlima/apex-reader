@@ -1,4 +1,4 @@
-import{sortPages,groupsFor,groupAt,pageForGesture,readLocal,writeLocal,validManifest}from './reader-model.mjs';
+import{sortPages,groupsFor,groupAt,pageForGesture,readLocal,writeLocal,validManifest,chapterTarget,volumeTarget,pageFragment,manifestRequest}from './reader-model.mjs';
 const $=s=>document.querySelector(s), got=id=>document.getElementById(id), el=(tag,text,cl)=>{const n=document.createElement(tag);if(text)n.textContent=text;if(cl)n.className=cl;return n};
 const R=got('reader'), P=got('pages'), S=got('surface'), panel=got('panel'), opts=got('prefs'), mobile=matchMedia('(max-width:740px)');
 const defaults={mode:mobile.matches?'single':'double',dir:'rtl',offset:false,theme:'dark',fit:'screen',zoom:'1',bar:'bottom',pin:false,header:true,motion:false,barStyle:'line',hints:true};
@@ -12,7 +12,7 @@ const variant=p=>[...p.variants].sort((a,b)=>a.width-b.width).find(x=>x.width>=(
 document.body.dataset.theme=pref.theme;
 const action=(name,label)=>{const a=el('button',label);a.type='button';a.dataset.action=name;return a;};
 function setURL(mode='replace'){
- const h=vol&&active?'#'+encodeURIComponent(vol.id)+'/'+encodeURIComponent(active.id):location.pathname+location.search;
+ const h=vol&&active?pageFragment(vol.id,active.id):location.pathname+location.search;
  history[mode+'State'](null,'',h);
 }
 function library(){
@@ -22,7 +22,8 @@ function library(){
   const card=el('article',null,'volume'), img=el('img'), c=el('div'), cover=sortPages(v.pages)[0];
   const vimg=variant(cover);img.src=vimg.path;img.alt=cover.alt;img.width=vimg.width;img.height=vimg.height;img.loading='lazy';
   c.append(el('h2',v.title),el('p',v.pages.length+' folhas · '+v.chapters.length+' capítulos'));
-  const resume=v.pages.find(p=>p.id===state[v.id]);const b=action('open',resume?'Continuar leitura':'Começar leitura');b.className='primary';b.dataset.volume=v.id;b.dataset.page=resume?.id??cover.id;c.append(b);
+  const resume=v.pages.find(p=>p.id===state[v.id]);const b=action('open',resume?'Continuar · '+label(resume):'Começar leitura');
+  if(resume){const ch=v.chapters.find(c=>c.id===resume.chapterId);c.append(el('p',(ch?ch.title+' · ':'Última leitura · ')+label(resume)+' · folha '+(sortPages(v.pages).findIndex(p=>p.id===resume.id)+1)+' de '+v.pages.length,'resume'));}b.className='primary';b.dataset.volume=v.id;b.dataset.page=resume?.id??cover.id;c.append(b);
   const ul=el('ul');for(const ch of v.chapters){const li=el('li'),bt=action('open',ch.title);bt.dataset.volume=v.id;bt.dataset.page=ch.firstPageId;li.append(bt);ul.append(li);}c.append(ul);card.append(img,c);wrap.append(card);
  }
 }
@@ -68,10 +69,20 @@ function position(save=true){
  const id=pages.indexOf(active), group=g[gid]??[active];
  got('title').textContent=c?.title??label(active);
  got('context').textContent=vol.title;
+ const within=c?pages.filter(p=>p.chapterId===c.id):[];
+ got('counter').title=c?'Capítulo: '+(within.findIndex(p=>p.id===active.id)+1)+' / '+within.length:'Progresso no volume';
  got('counter').textContent=(group.length===2?(pages.indexOf(group[0])+1)+'–'+(pages.indexOf(group[1])+1):id+1)+' / '+pages.length;
  const pr=got('progress');pr.max=pages.length;pr.value=id+1;pr.dir=pref.dir;R.style.setProperty('--segment',100/pages.length+'%');R.style.setProperty('--bar-fill',pages.length>1?(id/(pages.length-1)*100)+'%':'100%');R.dataset.direction=pref.dir;pr.setAttribute('aria-valuetext',label(active)+' — folha '+(id+1)+' de '+pages.length);
  if(got('jump').options.length){got('jump').value=active.id;got('chapter').value=c?.id??'';}
  for(const [id,step]of [['left',pref.dir==='rtl'?1:-1],['right',pref.dir==='rtl'?-1:1]]){const b=got(id);b.dataset.action=step===1?'next':'prev';b.textContent=id==='left'?'‹ '+(step===1?'Próxima':'Anterior'):(step===1?'Próxima':'Anterior')+' ›';b.disabled=step===1?gid>=g.length-1:gid===0;}
+ for(const [name,delta] of [['prev',-1],['next',1]]){
+  const ch=chapterTarget(manifest.volumes,vol.id,active.id,delta);
+  const v=volumeTarget(manifest.volumes,vol.id,delta);
+  const cbutton=panel.querySelector('[data-action=chapter-'+name+']'), vbutton=panel.querySelector('[data-action=volume-'+name+']');
+  cbutton.disabled=!ch;vbutton.disabled=!v;
+  cbutton.title=ch?ch.chapter.title:'Sem capítulo nessa direção';vbutton.title=v?v.title:'Sem volume nessa direção';
+ }
+ got('copyFallback').hidden=true;got('copyStatus').textContent='';
  if(save){writeLocal(key(),{...progress(),[vol.id]:active.id});setURL();}
 }
 function draw(rebuildMenus=false){
@@ -86,12 +97,24 @@ function draw(rebuildMenus=false){
 function scrollToPage(id,behavior='auto'){const t=[...P.children].find(x=>x.dataset.page===id);if(t)S.scrollTo({top:t.getBoundingClientRect().top-S.getBoundingClientRect().top+S.scrollTop-52,behavior});}
 function jump(id){const p=pages.find(x=>x.id===id);if(!p)return;active=p;if(pref.mode==='long'){gid=groupAt(g,active.id);scrollGuard=performance.now()+300;scrollToPage(id);position();}else draw();}
 function move(step){const n=g[gid+step];if(n)jump(n[0].id);}
+function stepChapter(delta){const x=chapterTarget(manifest.volumes,vol.id,active.id,delta);if(!x)return;if(x.volume.id===vol.id){if(panel.getAttribute('aria-modal')==='true')menu(true);jump(x.pageId);S.focus();}else open(x.volume,x.pageId);}
+function stepVolume(delta){const v=volumeTarget(manifest.volumes,vol.id,delta);if(v)open(v,progress()[v.id]??sortPages(v.pages)[0].id);}
+async function copyPage(){
+ const fragment=pageFragment(vol.id,active.id);
+ const portable=location.protocol==='file:';
+ const link=portable?fragment:location.href.split('#')[0]+fragment;
+ try{if(!navigator.clipboard?.writeText)throw Error('clipboard');await navigator.clipboard.writeText(link);got('copyStatus').textContent=portable?'Marcador copiado para este arquivo.':'Link copiado.';}
+ catch{const input=got('copyFallback');input.hidden=false;input.value=link;input.focus();input.select();got('copyStatus').textContent='Selecione e copie o endereço.';}
+}
 function goLibrary(){vol=null;active=null;setURL('push');library();got('main').focus();}
 document.addEventListener('click',e=>{const b=e.target.closest('button[data-action]');if(!b)return;switch(b.dataset.action){
 case 'open':{const v=manifest.volumes.find(x=>x.id===b.dataset.volume);if(v)open(v,b.dataset.page);break;}
 case 'menu':R.classList.remove('minimal');menu(!panel.hidden,b);break;
 case 'prev':move(-1);break;case 'next':move(1);break;
 case 'library':goLibrary();break;
+case 'chapter-prev':stepChapter(-1);break;case 'chapter-next':stepChapter(1);break;
+case 'volume-prev':stepVolume(-1);break;case 'volume-next':stepVolume(1);break;
+case 'copy-page':copyPage();break;
 case 'fullscreen':if(document.fullscreenElement){document.exitFullscreen?.().catch(()=>{});}else if(R.requestFullscreen){R.requestFullscreen().catch(()=>{R.classList.toggle('minimal');});}else R.classList.toggle('minimal');break;
 }});
 opts.addEventListener('change',e=>{const x=e.target;if(!Object.hasOwn(pref,x.name))return;pref[x.name]=x.type==='checkbox'?x.checked:x.value;writeLocal('apex-reader.preferences',pref);draw();});
@@ -122,5 +145,6 @@ S.addEventListener('click',e=>{if(e.target.closest('button')||performance.now()-
 });
 mobile.addEventListener('change',controls);
 addEventListener('hashchange',()=>manifest&&route());
-(async()=>{try{const res=await fetch('manifest.fixture.json',{cache:'no-store'});if(!res.ok)throw Error('HTTP '+res.status);manifest=await res.json();if(!validManifest(manifest))throw Error('manifesto inválido');route();}catch(e){const n=got('notice');n.textContent='Não deu para abrir a estante. '+e.message+'. ';const b=el('button','Tentar novamente');b.onclick=()=>location.reload();n.append(b);}})();
+(async()=>{try{const source=manifestRequest(location.search);const res=await fetch(source.path,{cache:'no-store'});if(!res.ok)throw Error('HTTP '+res.status);manifest=await res.json();if(!validManifest(manifest)||manifest.mode!==source.mode)throw Error('manifesto inválido');route();}catch(e){const n=got('notice');n.textContent='Não deu para abrir a estante. '+e.message+'. ';const b=el('button','Tentar novamente');b.onclick=()=>location.reload();n.append(b);}})();
+
 

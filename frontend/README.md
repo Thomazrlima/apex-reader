@@ -8,3 +8,9 @@ Manifesto usa schemaVersion 1 e os campos da PR #7. Os PNGs do exemplo são arte
 
 ## Smoke visual opcional
 Com as fixtures geradas e Playwright + Chromium instalados **para desenvolvimento**, rode `node test/browser-smoke.mjs` a partir desta pasta. Se usar um binário já instalado, configure `APEX_CHROMIUM_PATH`. Não acrescente Playwright ao runtime. O teste abre apenas `127.0.0.1`, gera seis PNGs sanitizados em `.smoke-output/` e não publica nada. Não envie esses PNGs ao Git. Verifica a RTL em coordenadas reais, foco e Escape, modal, tema, progresso de edição e modo vertical. Resta testar gesto físico, pin/rotação, zoom e leitor de tela no dispositivo.
+
+
+## Navegação contínua
+Abra **Ajustes** durante a leitura para trocar de capítulo ou volume, sem voltar à biblioteca. A física simples/dupla continua seguindo todas as folhas (inclusive capas e editoriais); o atalho de capítulo volta ao começo do capítulo selecionado. Ir para outro volume retoma o marcador dele, se houver. O botão **Copiar link desta página** mantém o fragmento volume/folha e o modo da edição; quando a área de transferência estiver indisponível, o campo selecionável oferece uma cópia manual.
+
+O manifesto sintético (dois volumes com as mesmas dez ilustrações deliberadamente fictícias) abre por padrão. Uma edição local autorizada pode ser empacotada com `manifest.json` no mesmo diretório e aberta por `index.html?edition=published`. O manifesto deve declarar `mode: "published"`; não há fallback automático para uma edição ou URL desconhecida.
