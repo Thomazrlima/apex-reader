@@ -108,7 +108,7 @@ button[title]:hover, .volume li button:hover,#prefs [role=tab]:hover{background:
 .title-actions{display:grid;grid-template-columns:44px 44px minmax(0,1fr);gap:.55rem}
 .title-actions button{min-height:44px;border:0;border-radius:6px;background:var(--soft);font-size:1.04rem;font-weight:700}
 .title-actions #titleBookmark{background:var(--title-accent);color:#1f1815;font-size:1.24rem}
-.title-actions #titleBookmark[aria-pressed=true]{outline:2px solid var(--txt);outline-offset:-4px}
+
 .title-summary{margin:1.25rem 0 1.2rem;text-align:left;border-bottom:1px solid var(--title-accent);position:relative;padding-bottom:.35rem}
 .title-summary p{margin:.15rem 0 .3rem;line-height:1.46;font-size:clamp(.92rem,3.75vw,1.04rem)}
 #synopsisToggle{position:absolute;top:100%;left:50%;transform:translateX(-50%);font-size:.72rem;font-weight:750;min-height:24px;padding:.1rem .72rem;border:0;border-radius:0 0 7px 7px;background:var(--title-accent);color:#241914;white-space:nowrap}
@@ -273,3 +273,23 @@ button:focus-visible,summary:focus-visible,#titleSearch input:focus-visible{outl
 #titleFeedback{margin:8px 0 0;color:var(--txt);font-size:.82rem}
 #titleCopyFallback:not([hidden]){width:min(100%,524px);min-height:44px;margin-top:8px;border:1px solid var(--line);border-radius:6px;background:var(--soft);color:var(--txt);padding:8px}
 @media(prefers-reduced-motion:no-preference){body.ui-motion #titleMorePanel:not([hidden]){animation:ui-reveal 140ms ease-out}}
+
+/* Compact disclosures overlay their anchors; opening never shifts the cover. */
+#titleMenu,#titleMorePanel{position:absolute;z-index:4;display:grid;gap:0;width:min(206px,calc(100% - 16px));margin:0;padding:4px;grid-template-columns:minmax(0,1fr);border:1px solid var(--line);border-radius:8px;background:var(--panel);box-shadow:0 8px 22px #0005}
+#titleMenu{top:52px;left:1rem;width:min(180px,calc(100% - 2rem))}
+.title-action-shell{position:relative}
+#titleMorePanel{top:calc(100% + 5px);left:52px}
+#titleMenu button,#titleMorePanel button{min-width:0;min-height:44px;width:100%;margin:0;padding:5px 10px;text-align:left;font-size:.84rem;font-weight:500;background:transparent;border:0;border-radius:5px}
+#titleMenu button:focus-visible,#titleMorePanel button:focus-visible{outline-offset:-2px}
+@media(hover:hover){#titleMenu button:hover,#titleMorePanel button:hover{background:var(--soft)}}
+#titleMenu button:active,#titleMorePanel button:active{background:var(--soft)}
+.title-actions #titleBookmark[aria-pressed=true]{background:#e85c41}
+#titleMore[aria-expanded=true]{outline:none;background:color-mix(in srgb,var(--soft) 86%,var(--txt))}
+#titleMore[aria-expanded=true]:focus-visible{outline:2px solid #ff8b73;outline-offset:2px}
+#titleFeedback{position:absolute;top:100%;left:0;max-width:100%;margin:2px 0 0;font-size:.70rem;line-height:1.3;color:var(--muted);pointer-events:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#title-pane-about h2{margin:.65rem 0 .35rem;font-size:1.08rem;color:var(--txt)}
+#title-pane-about p{margin:0 0 .6rem;font-size:.9rem}
+.work-facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:0 18px;max-width:650px;margin:0}
+.work-facts div{padding:8px 0;border-bottom:1px solid var(--line)}
+.work-facts dt{font-size:.72rem;margin-bottom:2px}
+.work-facts dd{margin:0;color:var(--txt);font-size:.88rem}

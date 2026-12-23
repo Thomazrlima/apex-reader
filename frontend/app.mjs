@@ -92,7 +92,8 @@ function library(){
  got('titleFacts').textContent=ordered.length+' volumes · '+publishedCounts+' capítulos · '+leafCounts+' folhas';
  got('titleCover').src=variant(cover).path;got('titleCover').alt=cover.alt;got('titleBackdrop').src=variant(cover).path;
  syncTitleBookmark();
- got('titleEdition').textContent=manifest.mode==='fixture'?'Edição demonstrativa com páginas sintéticas.':'Edição digital.';
+ got('titleEdition').textContent=manifest.mode==='fixture'?'Edição demonstrativa':'Edição digital';
+ got('aboutAvailable').textContent=got('titleFacts').textContent;
  const covers=got('titleCovers');covers.replaceChildren();
  for(const v of ordered){const c=v.pages.find(x=>x.kind==='cover');if(!c)continue;const item=el('figure'),im=el('img');im.src=variant(c).path;im.alt=c.alt;im.loading='lazy';item.append(im,el('figcaption','Volume '+v.ordinal));covers.append(item);}
  titleChapterList();
@@ -319,7 +320,7 @@ case 'title-more':titleMore(got('titleMorePanel').hidden,true);break;
 case 'title-about':titleMore(false);titleTab('about',true);break;
 case 'copy-title':void copyTitle();break;
 case 'bookmark-title':{const active=!titleSelection();writeLocal('apex-reader.title-favorite',active);syncTitleBookmark();
- titleFeedback(!!titleSelection()===active?(active?'Obra salva neste navegador.':'Obra removida dos salvos.'):'Não foi possível salvar a preferência neste navegador.');break;}
+ titleFeedback(!!titleSelection()===active?(active?'Obra salva':'Removida dos salvos'):'Não foi possível salvar a preferência neste navegador.');break;}
 case 'synopsis':{const section=b.closest('.title-summary');const expanded=section.classList.toggle('is-expanded');b.setAttribute('aria-expanded',String(expanded));iconLabel(b,expanded?'up':'down',expanded?'Mostrar menos':'Ver mais');break;}
 case 'open':{refreshShelfProgress();const v=manifest.volumes.find(x=>x.id===b.dataset.volume);if(v)open(v,b.dataset.page);break;}
 case 'menu':R.classList.remove('minimal');menu(!panel.hidden,b);break;
