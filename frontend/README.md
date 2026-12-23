@@ -17,3 +17,7 @@ O manifesto sintético (dois volumes com as mesmas dez ilustrações deliberadam
 
 ### Continuidade entre revisões
 Mantenha IDs do volume, capítulo e folha estáveis quando trocar capa ou exportar novamente. Mantenha o `editionId` estável ou declare `progressId` estável antes de começar a distribuir revisões; use `releaseId` para identificar o build, não para guardar leitura. Marcadores armazenam capítulo e folha. Links novos incluem o capítulo, mas links antigos de dois segmentos ainda abrem. Se uma folha sumir, o leitor mostra um aviso, recupera começo do capítulo quando consegue e não grava a recuperação como progresso sem nova navegação.
+
+## Interface de referência
+A organização recupera o painel à direita e o diálogo escuro segmentado das capturas publicadas do MangaDex, com HTML/CSS próprio e marca APEX. O centro da imagem alterna o menu; as laterais avançam/voltam conforme a direção, sem interferir no zoom. O seletor rápido do painel percorre os modos. A disposição mobile é uma adaptação responsiva, não reprodução pixel a pixel verificada do MangaDex atual.
+Para empacotar branding privado sem rastrear nenhum ativo neste repo, configure `src` nos slots `[data-brand-image]`, remova `hidden` desses slots e esconda o `[data-brand-fallback]` irmão. Sem configuração, o APEX textual permanece visível e não dispara nenhuma requisição extra.
