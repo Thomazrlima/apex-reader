@@ -8,7 +8,7 @@ for(const img of document.querySelectorAll('[data-brand-image]')){
 }
 const R=got('reader'), P=got('pages'), S=got('surface'), panel=got('panel'), opts=got('prefs'), mobile=matchMedia('(max-width:740px)');
 const defaults={mode:mobile.matches?'single':'double',dir:'ltr',offset:false,theme:'dark',fit:'screen',zoom:'1',bar:'bottom',pin:true,header:true,motion:false,barStyle:'line',hints:true};
-const choices={mode:['single','double','long','wide'],dir:['rtl','ltr'],theme:['dark','light','cream'],fit:['screen','width','height','native'],zoom:['1','1.25','1.5','2'],bar:['bottom','top','left','right','none'],barStyle:['line','segments','hidden']};
+const choices={mode:['single','double','long','wide'],dir:['rtl','ltr'],theme:['dark','oled','light','cream'],fit:['screen','width','height','native'],zoom:['1','1.25','1.5','2'],bar:['bottom','top','left','right','none'],barStyle:['line','segments','hidden']};
 const pref={...defaults};const saved=readLocal('apex-reader.preferences',{})||{};
 const stored=migrateReaderPreferences(saved);
 if(stored!==saved)writeLocal('apex-reader.preferences',stored);
@@ -39,10 +39,31 @@ const titleSelection=()=>readLocal('apex-reader.title-favorite',false);
 function syncTitleBookmark(){
  const b=got('titleBookmark'), saved=!!titleSelection();b.setAttribute('aria-pressed',String(saved));b.title=saved?'Remover dos salvos':'Salvar obra';got('titleMoreBookmark').textContent=b.title;
 }
-function titleMenu(show,restoreFocus=false){
- const panel=got('titleMenu'),b=$('[data-action=title-menu]');panel.hidden=!show;b.setAttribute('aria-expanded',String(show));
- if(show)panel.querySelector('button:not(:disabled)')?.focus();else if(restoreFocus)b.focus();
+const titleDrawer=got('titleDrawer');
+function syncDrawerTheme(){
+ const names={dark:'Escuro',oled:'Preto / OLED',light:'Claro',cream:'Creme'};
+ got('titleThemeCurrent').textContent=names[pref.theme];
+ for(const button of got('titleThemes').querySelectorAll('[data-theme-choice]'))button.setAttribute('aria-pressed',String(button.dataset.themeChoice===pref.theme));
 }
+function titleDrawerView(themes,focus=true){
+ got('titleMenu').hidden=themes;got('titleThemes').hidden=!themes;got('titleDrawerBack').hidden=!themes;
+ got('titleDrawerHeading').textContent=themes?'Tema':'Menu';syncDrawerTheme();
+ if(focus)(themes?got('titleThemes').querySelector('[aria-pressed=true]'):got('titleThemeOpen'))?.focus();
+}
+function titleMenu(show,restoreFocus=false){
+ const trigger=$('[data-action=title-menu]');
+ if(show&&!titleDrawer.open){
+  titleDrawerView(false,false);titleDrawer.showModal();trigger.setAttribute('aria-expanded','true');
+  titleDrawer.querySelector('[data-action=title-menu-close]')?.focus();
+ }else if(!show&&titleDrawer.open){titleDrawer.close();trigger.setAttribute('aria-expanded','false');if(restoreFocus)trigger.focus();}
+}
+titleDrawer.addEventListener('cancel',e=>{
+ e.preventDefault();if(!got('titleThemes').hidden)titleDrawerView(false);else titleMenu(false,true);
+});
+titleDrawer.addEventListener('click',e=>{
+ if(e.target!==titleDrawer)return;const r=titleDrawer.getBoundingClientRect();
+ if(e.clientX<r.left||e.clientX>=r.right||e.clientY<r.top||e.clientY>=r.bottom)titleMenu(false,true);
+});
 function titleMore(show,restoreFocus=false){
  const panel=got('titleMorePanel'),b=got('titleMore');panel.hidden=!show;b.setAttribute('aria-expanded',String(show));
  if(show)panel.querySelector('button')?.focus();else if(restoreFocus)b.focus();
@@ -56,14 +77,15 @@ async function copyTitle(){
  catch{const input=got('titleCopyFallback');input.hidden=false;input.value=link;input.focus();input.select();titleFeedback('Selecione e copie o link da obra.');}
 }
 document.addEventListener('keydown',e=>{
- if(e.key!=='Escape')return;if(!got('titleMorePanel').hidden){e.preventDefault();titleMore(false,true);}else if(!got('titleMenu').hidden){e.preventDefault();titleMenu(false,true);}
+ if(e.key!=='Escape')return;if(!got('titleMorePanel').hidden){e.preventDefault();titleMore(false,true);}
 });
 document.addEventListener('focusin',e=>{
- if(!got('titleMorePanel').hidden&&!e.target.closest('#titleMorePanel,#titleMore'))titleMore(false);if(!got('titleMenu').hidden&&!e.target.closest('#titleMenu,[data-action=title-menu]'))titleMenu(false);
+ if(!got('titleMorePanel').hidden&&!e.target.closest('#titleMorePanel,#titleMore'))titleMore(false);
 });
 window.addEventListener('storage',e=>{if(e.key==='apex-reader.title-favorite')syncTitleBookmark();});
 
 function titleTab(id,focus=false){
+ if(titleDrawer.open)titleMenu(false);
  if(id==='covers'&&!manifest)return;
  for(const b of got('titleTabs').querySelectorAll('[role=tab]')){
   const selected=b.dataset.tabTarget===id;
@@ -71,7 +93,6 @@ function titleTab(id,focus=false){
   got(b.getAttribute('aria-controls')).hidden=!selected;
   if(selected&&focus)b.focus();
  }
- got('titleMenu').hidden=true;$('[data-action=title-menu]').setAttribute('aria-expanded','false');
 }
 got('titleTabs').addEventListener('keydown',e=>{
  const tabs=[...got('titleTabs').querySelectorAll('[role=tab]:not(:disabled)')],i=tabs.indexOf(document.activeElement);
@@ -138,7 +159,7 @@ function refreshShelfProgress(){
 addEventListener('storage',e=>{
  if(!manifest)return;
  if(e.key===key()||e.key===key()+'.last-volume'||e.key==='apex-reader.progress.'+manifest.editionId)refreshShelfProgress();
- if(e.key==='apex-reader.preferences'&&R.hidden){const fresh=migrateReaderPreferences(readLocal('apex-reader.preferences',{})||{});for(const k of Object.keys(defaults)){const v=fresh[k];if(choices[k]?.includes(v)||typeof defaults[k]==='boolean'&&typeof v==='boolean')pref[k]=v;}document.body.dataset.theme=pref.theme;document.body.classList.toggle('ui-motion',pref.motion);}
+ if(e.key==='apex-reader.preferences'&&R.hidden){const fresh=migrateReaderPreferences(readLocal('apex-reader.preferences',{})||{});for(const k of Object.keys(defaults)){const v=fresh[k];if(choices[k]?.includes(v)||typeof defaults[k]==='boolean'&&typeof v==='boolean')pref[k]=v;}document.body.dataset.theme=pref.theme;document.body.classList.toggle('ui-motion',pref.motion);syncDrawerTheme();}
  if(e.key==='apex-reader.title-favorite'&&R.hidden)got('titleBookmark').setAttribute('aria-pressed',String(!!titleSelection()));
 });
 addEventListener('focus',refreshShelfProgress);
@@ -310,11 +331,15 @@ function goLibrary(){
  fullscreenFallback=false;syncFullscreen();
  if(document.fullscreenElement===R)document.exitFullscreen?.().catch(()=>{});
  vol=null;active=null;setURL('push');library();got('main').focus();}
-document.addEventListener('click',e=>{if(!got('titleMorePanel').hidden&&!e.target.closest('#titleMorePanel,#titleMore'))titleMore(false);if(!got('titleMenu').hidden&&!e.target.closest('#titleMenu,[data-action=title-menu]'))titleMenu(false);const b=e.target.closest('button[data-action]');if(!b||b.disabled||(!manifest&&(b.hasAttribute('data-needs-manifest')||b.dataset.action==='open')))return;switch(b.dataset.action){
-case 'title-menu':titleMenu(got('titleMenu').hidden,true);break;
+document.addEventListener('click',e=>{if(!got('titleMorePanel').hidden&&!e.target.closest('#titleMorePanel,#titleMore'))titleMore(false);const b=e.target.closest('button[data-action]');if(!b||b.disabled||(!manifest&&(b.hasAttribute('data-needs-manifest')||b.dataset.action==='open')))return;switch(b.dataset.action){
+case 'title-menu':titleMenu(!titleDrawer.open,true);break;
+case 'title-menu-close':titleMenu(false,true);break;
+case 'title-theme':titleDrawerView(true);break;
+case 'title-theme-back':titleDrawerView(false);break;
+case 'title-theme-select':{const theme=b.dataset.themeChoice;if(choices.theme.includes(theme)){pref.theme=theme;persistPreference('theme');document.body.dataset.theme=theme;syncDrawerTheme();}break;}
 case 'title-read':titleMenu(false);got('titleRead').click();break;
 case 'title-search':{const n=got('titleSearch');n.hidden=!n.hidden;b.setAttribute('aria-expanded',String(!n.hidden));if(!n.hidden){titleTab('chapters');got('chapterQuery').focus();}else{got('chapterQuery').value='';titleChapterList();}break;}
-case 'title-tab':titleTab(b.dataset.tabTarget,b.hasAttribute('role'));break;
+case 'title-tab':titleTab(b.dataset.tabTarget,b.hasAttribute('role')||titleDrawer.contains(b));break;
 case 'title-sort':titleAscending=!titleAscending;titleChapterList();break;
 case 'title-more':titleMore(got('titleMorePanel').hidden,true);break;
 case 'title-about':titleMore(false);titleTab('about',true);break;
