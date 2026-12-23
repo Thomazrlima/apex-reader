@@ -115,3 +115,8 @@ export function scopedChapterTarget(volumes,volumeId,pageId,delta){
  const target=chapterTarget(volumes,volumeId,scope.chapter?.firstPageId??pageId,delta);
  return target?{...target,pageId:chapterEntry(target.volume,target.chapter.id).id}:null;
 }
+
+// Do not speculate on constrained connections or before the visible group is loaded.
+export function prefetchAllowed(connection, visibleReady){
+ return visibleReady===true&&!connection?.saveData&&!['slow-2g','2g'].includes(connection?.effectiveType);
+}
