@@ -3,6 +3,7 @@
 from __future__ import annotations
 import argparse, hashlib, json, re, shutil, tempfile
 from pathlib import Path
+from approved_fonts import add_fonts
 from PIL import Image
 from jsonschema import Draft202012Validator
 
@@ -15,7 +16,9 @@ SECRET=re.compile(rb"(?i)(-----BEGIN [A-Z ]*PRIVATE KEY-----|gh[pousr]_[A-Za-z0-
 HEADERS=b"""/*
   X-Content-Type-Options: nosniff
   Referrer-Policy: no-referrer
-  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
+/
+  Cache-Control: no-cache, must-revalidate
 /index.html
   Cache-Control: no-cache, must-revalidate
 /app.mjs
@@ -80,6 +83,7 @@ def bundle(frontend, media, schema, out):
         payload[rel]=raw
     # Both names during transition; same bytes, not a duplicated image.
     manifest=canonical(doc)
+    add_fonts(payload,lambda name:regular(frontend,name).read_bytes())
     payload["manifest.json"]=manifest
     payload["manifest.fixture.json"]=manifest
     payload["_headers"]=HEADERS

@@ -6,6 +6,7 @@ from threading import Thread
 from urllib.request import urlopen
 from urllib.error import HTTPError
 import package_fixture as p
+from approved_fonts import FONT_PINS
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/"pipeline"))
 import test_assets
@@ -18,6 +19,9 @@ class TestPackaging(unittest.TestCase):
         self.frontend=self.fixture.r/"frontend"
         self.frontend.mkdir()
         for f in p.APP_FILES:shutil.copyfile(ROOT/"frontend"/f,self.frontend/f)
+        for name in FONT_PINS:
+            src=ROOT/"frontend"/name
+            if src.is_file():dest=self.frontend/name;dest.parent.mkdir(parents=True,exist_ok=True);shutil.copyfile(src,dest)
     def tearDown(self):self.fixture.tearDown()
     def run_build(self):return p.bundle(self.frontend,self.media,self.schema,self.out)
     def edit(self,modify):
@@ -25,6 +29,9 @@ class TestPackaging(unittest.TestCase):
     def test_repeat_and_hashes(self):
         dst=self.run_build();self.assertEqual(dst,self.run_build())
         release=json.loads((dst/"release.json").read_bytes())
+        headers=(dst/"_headers").read_text()
+        self.assertIn("font-src 'self'",headers);self.assertIn("form-action 'none'",headers);self.assertIn("immutable",headers)
+        if "fonts/" in (dst/"styles.css").read_text():self.assertTrue(all((dst/name).is_file() for name in FONT_PINS))
         self.assertEqual(release["mode"],"fixture")
         self.assertEqual(dst.name,release["releaseId"])
         self.assertEqual(p.inventory(dst),set(release["files"])|{"release.json"})
@@ -63,7 +70,7 @@ class TestPackaging(unittest.TestCase):
         thread=Thread(target=server.serve_forever,daemon=True);thread.start()
         try:
             base="http://127.0.0.1:"+str(server.server_port)
-            for f in ["index.html","app.mjs","styles.css","manifest.fixture.json","release.json",next(dst.rglob("*.webp")).relative_to(dst).as_posix()]:
+            for f in ["index.html","app.mjs","styles.css","manifest.fixture.json","release.json",next(dst.rglob("*.webp")).relative_to(dst).as_posix()]+[name for name in FONT_PINS if (dst/name).is_file()]:
                 with urlopen(base+"/"+f,timeout=2) as res:
                     self.assertEqual(res.status,200);self.assertEqual(res.read(),(dst/f).read_bytes())
             with self.assertRaises(HTTPError) as e:urlopen(base+"/private.txt",timeout=2)

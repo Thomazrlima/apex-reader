@@ -51,3 +51,12 @@ cache/
 
 frontend/manifest.fixture.json
 *.pyc
+
+# Local release approvals, private reports and generated metadata
+approval*.json
+private-provenance*.json
+cover-update.json
+report*.json
+release.json
+config-private*.json
+.smoke-output/
