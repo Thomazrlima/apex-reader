@@ -3,6 +3,7 @@
 from __future__ import annotations
 import argparse, hashlib, io, json, os, re, shutil, stat, tempfile, zipfile
 from pathlib import Path, PurePosixPath
+from approved_fonts import add_fonts
 from PIL import Image
 from jsonschema import Draft202012Validator
 from package_fixture import APP_FILES, HEADERS, MAX_ASSET, MAX_BYTES, MAX_FILES, SAFE_PATH, SECRET, canonical, inventory, regular, require, sha
@@ -116,6 +117,7 @@ def prepare(frontend,bundles,approval,schema,out,ack):
             elif blob.count(route_needle)==1:blob=blob.replace(route_needle,route_target)
             else:require(blob.count(target)==1 or blob.count(route_target)==1,"unsupported frontend manifest entry; review integration")
         payload[filename]=blob
+    add_fonts(payload,lambda name:regular(frontend,name).read_bytes())
     payload["_headers"]=HEADERS
     payload["404.html"]=b'<!doctype html><html lang="pt-BR"><meta charset="utf-8"><title>Arquivo ausente</title><h1>Arquivo ausente</h1><a href="./">Voltar</a></html>'
     files={p:{"sha256":sha(b),"bytes":len(b)} for p,b in sorted(payload.items())}
