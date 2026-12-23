@@ -37,7 +37,7 @@ function setURL(mode='replace'){
 let titleAscending=true;
 const titleSelection=()=>readLocal('apex-reader.title-favorite',false);
 function syncTitleBookmark(){
- const b=got('titleBookmark'), saved=!!titleSelection();b.setAttribute('aria-pressed',String(saved));b.title=saved?'Remover dos salvos':'Salvar obra';got('titleMoreBookmark').textContent=b.title;
+ const b=got('titleBookmark'), saved=!!titleSelection();b.setAttribute('aria-pressed',String(saved));b.title=saved?'Remover dos salvos':'Salvar obra';
 }
 const titleDrawer=got('titleDrawer');
 function syncDrawerTheme(){
@@ -64,23 +64,23 @@ titleDrawer.addEventListener('click',e=>{
  if(e.target!==titleDrawer)return;const r=titleDrawer.getBoundingClientRect();
  if(e.clientX<r.left||e.clientX>=r.right||e.clientY<r.top||e.clientY>=r.bottom)titleMenu(false,true);
 });
-function titleMore(show,restoreFocus=false){
- const panel=got('titleMorePanel'),b=got('titleMore');panel.hidden=!show;b.setAttribute('aria-expanded',String(show));
+function titleLanguage(show,restoreFocus=false){
+ const panel=got('titleLanguagePanel'),b=got('titleLanguage');panel.hidden=!show;b.setAttribute('aria-expanded',String(show));
  if(show)panel.querySelector('button')?.focus();else if(restoreFocus)b.focus();
 }
 function titleFeedback(message){got('titleFeedback').textContent=message;}
 async function copyTitle(){
- titleMore(false,true);got('titleCopyFallback').hidden=true;
+ titleMenu(false,true);got('titleCopyFallback').hidden=true;
  if(location.protocol==='file:'){titleFeedback('Esta edição offline não tem um link para compartilhar.');return;}
  const link=location.href.split('#')[0];
  try{if(!navigator.clipboard?.writeText)throw Error('clipboard');await navigator.clipboard.writeText(link);titleFeedback('Link da obra copiado.');}
  catch{const input=got('titleCopyFallback');input.hidden=false;input.value=link;input.focus();input.select();titleFeedback('Selecione e copie o link da obra.');}
 }
 document.addEventListener('keydown',e=>{
- if(e.key!=='Escape')return;if(!got('titleMorePanel').hidden){e.preventDefault();titleMore(false,true);}
+ if(e.key!=='Escape')return;if(!got('titleLanguagePanel').hidden){e.preventDefault();titleLanguage(false,true);}
 });
 document.addEventListener('focusin',e=>{
- if(!got('titleMorePanel').hidden&&!e.target.closest('#titleMorePanel,#titleMore'))titleMore(false);
+ if(!got('titleLanguagePanel').hidden&&!e.target.closest('#titleLanguagePanel,#titleLanguage'))titleLanguage(false);
 });
 window.addEventListener('storage',e=>{if(e.key==='apex-reader.title-favorite')syncTitleBookmark();});
 
@@ -331,7 +331,7 @@ function goLibrary(){
  fullscreenFallback=false;syncFullscreen();
  if(document.fullscreenElement===R)document.exitFullscreen?.().catch(()=>{});
  vol=null;active=null;setURL('push');library();got('main').focus();}
-document.addEventListener('click',e=>{if(!got('titleMorePanel').hidden&&!e.target.closest('#titleMorePanel,#titleMore'))titleMore(false);const b=e.target.closest('button[data-action]');if(!b||b.disabled||(!manifest&&(b.hasAttribute('data-needs-manifest')||b.dataset.action==='open')))return;switch(b.dataset.action){
+document.addEventListener('click',e=>{if(!got('titleLanguagePanel').hidden&&!e.target.closest('#titleLanguagePanel,#titleLanguage'))titleLanguage(false);const b=e.target.closest('button[data-action]');if(!b||b.disabled||(!manifest&&(b.hasAttribute('data-needs-manifest')||b.dataset.action==='open')))return;switch(b.dataset.action){
 case 'title-menu':titleMenu(!titleDrawer.open,true);break;
 case 'title-menu-close':titleMenu(false,true);break;
 case 'title-theme':titleDrawerView(true);break;
@@ -341,8 +341,8 @@ case 'title-read':titleMenu(false);got('titleRead').click();break;
 case 'title-search':{const n=got('titleSearch');n.hidden=!n.hidden;b.setAttribute('aria-expanded',String(!n.hidden));if(!n.hidden){titleTab('chapters');got('chapterQuery').focus();}else{got('chapterQuery').value='';titleChapterList();}break;}
 case 'title-tab':titleTab(b.dataset.tabTarget,b.hasAttribute('role')||titleDrawer.contains(b));break;
 case 'title-sort':titleAscending=!titleAscending;titleChapterList();break;
-case 'title-more':titleMore(got('titleMorePanel').hidden,true);break;
-case 'title-about':titleMore(false);titleTab('about',true);break;
+case 'title-language':titleLanguage(got('titleLanguagePanel').hidden,true);break;
+case 'title-language-current':titleLanguage(false,true);break;
 case 'copy-title':void copyTitle();break;
 case 'bookmark-title':{const active=!titleSelection();writeLocal('apex-reader.title-favorite',active);syncTitleBookmark();
  titleFeedback(!!titleSelection()===active?(active?'Obra salva':'Removida dos salvos'):'Não foi possível salvar a preferência neste navegador.');break;}
