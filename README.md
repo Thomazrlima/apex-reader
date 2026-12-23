@@ -30,6 +30,13 @@ Entre a escola, a família e o custo de uma volta, aprender a correr significa m
 
 **APEX** é uma história sobre o automobilismo de fim de semana e as pessoas que tornam uma corrida possível.
 
+<p align="center">
+  <a href="https://apex-reader-demo-thomaz.admirablepeacock64.chatgpt.site">
+    <img src="https://raw.githubusercontent.com/Thomazrlima/Thomazrlima.github.io/cae4d5b6898996bd3087696d687baa1d1673a774/images/projects/apex-screen.webp" alt="Estante do APEX Reader em execução, com a capa e a lista de capítulos" width="800">
+  </a>
+  <br><sub>Captura real do leitor público, já publicada no portfólio. O arquivo está no repositório público do portfólio, não neste acervo de código.</sub>
+</p>
+
 ## Edições disponíveis
 
 | Volume | Estado | Folhas publicadas |
