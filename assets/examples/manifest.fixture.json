@@ -1,0 +1,153 @@
+{
+  "schemaVersion": 1,
+  "editionId": "demo-only",
+  "mode": "fixture",
+  "readingDirection": "rtl",
+  "volumes": [
+    {
+      "id": "demo-volume",
+      "title": "Volume fictício de teste",
+      "ordinal": 1,
+      "chapters": [
+        {
+          "id": "demo-chapter",
+          "title": "Capítulo de teste",
+          "firstPageId": "demo-page-1",
+          "lastPageId": "demo-page-2"
+        }
+      ],
+      "pages": [
+        {
+          "id": "demo-cover",
+          "ordinal": 1,
+          "kind": "cover",
+          "layout": "singleton",
+          "displayNumber": null,
+          "alt": "Capa fictícia de teste, sem arte real.",
+          "variants": [
+            {
+              "path": "media/fixture/cover-850.webp",
+              "format": "webp",
+              "width": 850,
+              "height": 1275,
+              "bytes": 123456,
+              "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+            },
+            {
+              "path": "media/fixture/cover-1024.webp",
+              "format": "webp",
+              "width": 1024,
+              "height": 1536,
+              "bytes": 234567,
+              "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+            },
+            {
+              "path": "media/fixture/cover-1024.avif",
+              "format": "avif",
+              "width": 1024,
+              "height": 1536,
+              "bytes": 234567,
+              "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+            },
+            {
+              "path": "media/fixture/cover-1024.jpg",
+              "format": "jpeg",
+              "width": 1024,
+              "height": 1536,
+              "bytes": 345678,
+              "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+            }
+          ]
+        },
+        {
+          "id": "demo-page-1",
+          "ordinal": 2,
+          "kind": "story",
+          "layout": "pairable",
+          "chapterId": "demo-chapter",
+          "displayNumber": 1,
+          "alt": "Primeira página sintética de teste.",
+          "variants": [
+            {
+              "path": "media/fixture/p01-850.webp",
+              "format": "webp",
+              "width": 850,
+              "height": 1275,
+              "bytes": 123456,
+              "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+            },
+            {
+              "path": "media/fixture/p01-1024.webp",
+              "format": "webp",
+              "width": 1024,
+              "height": 1536,
+              "bytes": 234567,
+              "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+            },
+            {
+              "path": "media/fixture/p01-1024.avif",
+              "format": "avif",
+              "width": 1024,
+              "height": 1536,
+              "bytes": 234567,
+              "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+            },
+            {
+              "path": "media/fixture/p01-1024.jpg",
+              "format": "jpeg",
+              "width": 1024,
+              "height": 1536,
+              "bytes": 345678,
+              "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+            }
+          ]
+        },
+        {
+          "id": "demo-page-2",
+          "ordinal": 3,
+          "kind": "story",
+          "layout": "pairable",
+          "chapterId": "demo-chapter",
+          "displayNumber": 2,
+          "alt": "Segunda página sintética de teste.",
+          "variants": [
+            {
+              "path": "media/fixture/p02-850.webp",
+              "format": "webp",
+              "width": 850,
+              "height": 1275,
+              "bytes": 123456,
+              "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+            },
+            {
+              "path": "media/fixture/p02-1024.webp",
+              "format": "webp",
+              "width": 1024,
+              "height": 1536,
+              "bytes": 234567,
+              "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+            },
+            {
+              "path": "media/fixture/p02-1024.avif",
+              "format": "avif",
+              "width": 1024,
+              "height": 1536,
+              "bytes": 234567,
+              "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+            },
+            {
+              "path": "media/fixture/p02-1024.jpg",
+              "format": "jpeg",
+              "width": 1024,
+              "height": 1536,
+              "bytes": 345678,
+              "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+            }
+          ]
+        }
+      ],
+      "assetBudgetBytes": 50000000,
+      "assetBytesTotal": 2814804
+    }
+  ]
+}

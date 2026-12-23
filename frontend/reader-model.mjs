@@ -1,0 +1,89 @@
+export const sortPages=pages=>[...pages].sort((a,b)=>a.ordinal-b.ordinal);
+export const canPair=p=>p.kind==='story'&&p.layout==='pairable';
+export function groupsFor(pages,mode,offset=false){
+ const groups=[], sorted=sortPages(pages); let prev=null, runCount=0;
+ for(let i=0;i<sorted.length;){const p=sorted[i],q=sorted[i+1];if(!canPair(p)||p.chapterId!==prev)runCount=0;
+ const pair=mode==='double'&&canPair(p)&&q&&canPair(q)&&p.chapterId===q.chapterId&&!(offset&&runCount===0);
+ groups.push(pair?[p,q]:[p]);prev=canPair(p)?p.chapterId:null;runCount++;i+=pair?2:1;}
+ return groups;
+}
+export const groupAt=(groups,id)=>Math.max(0,groups.findIndex(g=>g.some(x=>x.id===id)));
+export const displayOrder=(group,direction)=>direction==='rtl'?[...group].reverse():[...group];
+export function pageForGesture(direction,dx,dy){return Math.abs(dx)>42&&Math.abs(dx)>Math.abs(dy)*1.35?((direction==='rtl'?dx>0:dx<0)?1:-1):0}
+export function readLocal(key,fallback){try{return JSON.parse(localStorage.getItem(key))??fallback}catch{return fallback}}
+export function writeLocal(key,obj){try{localStorage.setItem(key,JSON.stringify(obj))}catch{}}
+const slug=s=>typeof s==='string'&&/^[a-z0-9][a-z0-9-]{0,79}$/.test(s);
+const unique=(xs,f)=>new Set(xs.map(f)).size===xs.length;
+const pos=n=>Number.isSafeInteger(n)&&n>0;
+const str=s=>typeof s==='string'&&s.length>0;
+const formatBySuffix={png:'png',jpg:'jpeg',webp:'webp',avif:'avif'};
+const kinds=['cover','frontmatter','story','spread','backcover'];
+export function validManifest(m){
+ if(m?.schemaVersion!==1||!slug(m.editionId)||(m.progressId!==undefined&&!slug(m.progressId))||(m.releaseId!==undefined&&!slug(m.releaseId))||m.readingDirection!=='rtl'||!['fixture','published'].includes(m.mode)||!Array.isArray(m.volumes)||!m.volumes.length)return false;
+ if(m.volumes.some(v=>!v)||!unique(m.volumes,v=>v.id)||!unique(m.volumes,v=>v.ordinal))return false;
+ return m.volumes.every(v=>{
+  if(!slug(v.id)||!str(v.title)||v.title.length>120||!pos(v.ordinal)||!Array.isArray(v.chapters)||!Array.isArray(v.pages)||!v.pages.length||v.assetBudgetBytes!==50000000||!pos(v.assetBytesTotal)||v.assetBytesTotal>v.assetBudgetBytes)return false;
+  if(v.chapters.some(c=>!c)||v.pages.some(p=>!p)||!unique(v.chapters,c=>c.id)||!unique(v.pages,p=>p.id)||!unique(v.pages,p=>p.ordinal))return false;
+  const assets=new Map(), chapters=new Set(v.chapters.map(c=>c.id)), byPage=new Map(v.pages.map(p=>[p.id,p]));
+  if(!v.chapters.every(c=>slug(c.id)&&str(c.title)&&c.title.length<=120&&byPage.get(c.firstPageId)?.chapterId===c.id&&byPage.get(c.lastPageId)?.chapterId===c.id&&byPage.get(c.firstPageId).ordinal<=byPage.get(c.lastPageId).ordinal))return false;
+  for(const p of v.pages){
+   if(!slug(p.id)||!pos(p.ordinal)||!kinds.includes(p.kind)||!['singleton','pairable'].includes(p.layout)||(p.kind!=='story'&&p.layout!=='singleton')||(['story','spread'].includes(p.kind)&&!chapters.has(p.chapterId))||(p.chapterId!==undefined&&!chapters.has(p.chapterId))||!(p.displayNumber===null||pos(p.displayNumber))||!str(p.alt)||p.alt.length>300||!Array.isArray(p.variants)||!p.variants.length)return false;
+   for(const x of p.variants){
+    if(!x||typeof x.path!=='string'||!/^(?:[a-z0-9][a-z0-9_-]*\/)+[a-z0-9][a-z0-9._-]*\.(?:png|jpg|webp|avif)$/.test(x.path)||x.format!==formatBySuffix[x.path.split('.').at(-1)]||!pos(x.width)||!pos(x.height)||x.width>16384||x.height>16384||x.width*x.height>100_000_000||!pos(x.bytes)||x.bytes>v.assetBudgetBytes||typeof x.sha256!=='string'||!/^[a-f0-9]{64}$/.test(x.sha256))return false;
+    const previous=assets.get(x.path);if(previous&&(previous.sha256!==x.sha256||previous.bytes!==x.bytes||previous.width!==x.width||previous.height!==x.height))return false;assets.set(x.path,x);
+   }
+  }
+  return [...assets.values()].reduce((sum,a)=>sum+a.bytes,0)===v.assetBytesTotal;
+ });
+}
+
+
+/** Resolve chapter shortcuts without altering the physical page sequence. */
+export function chapterTarget(volumes,volumeId,pageId,delta){
+ if(![1,-1].includes(delta))return null;
+ const ordered=[...volumes].sort((a,b)=>a.ordinal-b.ordinal);
+ const v=ordered.find(x=>x.id===volumeId);if(!v)return null;
+ const sorted=sortPages(v.pages), page=sorted.find(x=>x.id===pageId);if(!page)return null;
+ const entries=ordered.flatMap(volume=>[...volume.chapters].sort((a,b)=>{
+  const order=id=>volume.pages.find(p=>p.id===id)?.ordinal??Infinity;
+  return order(a.firstPageId)-order(b.firstPageId);
+ }).map(chapter=>({volume,chapter,pageId:chapter.firstPageId})));
+ if(page.chapterId){const current=entries.findIndex(x=>x.volume.id===v.id&&x.chapter.id===page.chapterId);return current<0?null:(entries[current+delta]??null);}
+ // A cover or editorial leaf can be between chapters. Find the neighbor in natural edition order.
+ const candidate=entries.filter(x=>delta>0?(x.volume.ordinal>v.ordinal||(x.volume.id===v.id&&v.pages.find(p=>p.id===x.pageId).ordinal>page.ordinal)):(x.volume.ordinal<v.ordinal||(x.volume.id===v.id&&v.pages.find(p=>p.id===x.pageId).ordinal<page.ordinal)));
+ return (delta>0?candidate[0]:candidate.at(-1))??null;
+}
+export function volumeTarget(volumes,volumeId,delta){
+ if(![1,-1].includes(delta))return null;
+ const sorted=[...volumes].sort((a,b)=>a.ordinal-b.ordinal), i=sorted.findIndex(x=>x.id===volumeId);
+ return i<0?null:(sorted[i+delta]??null);
+}
+export const pageFragment=(volumeId,pageId,chapterId)=>'#'+[volumeId,pageId,...(chapterId?[chapterId]:[])].map(encodeURIComponent).join('/');
+export const progressStorageKey=m=>'apex-reader.progress.'+(m.progressId??m.editionId);
+export const bookmarkFor=p=>({pageId:p.id,chapterId:p.chapterId??null});
+export function resolveBookmark(volume,value){
+ const b=typeof value==='string'?{pageId:value}:value;
+ if(!b)return null;
+ return volume.pages.find(p=>p.id===b.pageId)
+  ??volume.pages.find(p=>p.id===volume.chapters.find(c=>c.id===b.chapterId)?.firstPageId)
+  ??null;
+}
+export function resolveDeepLink(volume,pageId,chapterHint,bookmark){
+ const page=volume.pages.find(p=>p.id===pageId);
+ if(page)return {page,invalid:false};
+ const oldChapter=typeof bookmark==='object'&&bookmark?.pageId===pageId?bookmark.chapterId:null;
+ const firstFor=id=>volume.pages.find(p=>p.id===volume.chapters.find(c=>c.id===id)?.firstPageId);
+ const fallback=firstFor(chapterHint)||firstFor(oldChapter)||resolveBookmark(volume,bookmark)||sortPages(volume.pages).find(p=>p.kind==='story'||p.kind==='spread')||sortPages(volume.pages)[0];
+ return {page:fallback,invalid:true};
+}
+export const manifestRequest=search=>new URLSearchParams(search).get('edition')==='published'?{path:'manifest.json',mode:'published'}:{path:'manifest.fixture.json',mode:'fixture'};
+
+export const READER_DIR_VERSION=2;
+/** V1 stored the old RTL default even when only theme/zoom changed. */
+export function migrateReaderPreferences(value){
+ const saved=value&&typeof value==='object'&&!Array.isArray(value)?value:{};
+ if(saved.directionVersion===READER_DIR_VERSION)return saved;
+ return {...saved,dir:'ltr',directionVersion:READER_DIR_VERSION};
+}
+export function serializeReaderPreferences(value){return {...value,directionVersion:READER_DIR_VERSION};}
+export function stepForSide(direction,side){return (side==='right')===(direction==='ltr')?1:-1;}
