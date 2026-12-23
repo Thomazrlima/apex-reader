@@ -63,3 +63,9 @@ test('LTR advances to the right and on swipe left without changing page order; R
  assert.equal(stepForSide('rtl','left'),1);assert.equal(stepForSide('rtl','right'),-1);
  assert.equal(pageForGesture('ltr',-74,9),1);assert.equal(pageForGesture('rtl',74,9),1);
 });
+
+test('manifest rejects absurd cover dimensions, area and declared bytes',()=>{
+ for(const patch of [{width:Number.MAX_SAFE_INTEGER},{height:16385},{width:10001,height:10000},{bytes:0},{bytes:Number.MAX_SAFE_INTEGER}]){
+  const c=structuredClone(m);Object.assign(c.volumes[0].pages[0].variants[0],patch);assert.equal(validManifest(c),false);
+ }
+});
