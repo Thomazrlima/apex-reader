@@ -18,9 +18,9 @@ try{
  for(const [name,cfg] of [['desktop',{viewport:{width:1250,height:910}}],['mobile',{viewport:{width:390,height:844},isMobile:true,deviceScaleFactor:2,hasTouch:true}]]){
   const page=await browser.newPage(cfg);
   page.on('pageerror',e=>errors.push(e.message));
-  await page.goto(url);await page.getByRole('button',{name:'Começar leitura'}).waitFor();
+  await page.goto(url);await page.getByRole('button',{name:'▥ Ler'}).waitFor();
   await page.screenshot({path:'.smoke-output/'+name+'-biblioteca.png'});
-  await page.getByRole('button',{name:'Capítulo 1 · Demonstração'}).click();
+  await page.getByRole('button',{name:/Capítulo 1 · Demonstração/}).first().click();
   assert.equal(await page.locator('figure').count(),name==='desktop'?2:1);
   if(name==='desktop')assert.ok((await page.locator('figure').nth(0).boundingBox()).x>(await page.locator('figure').nth(1).boundingBox()).x,'a primeira página RTL deve ficar à direita');
   await page.screenshot({path:'.smoke-output/'+name+'-leitura.png'});

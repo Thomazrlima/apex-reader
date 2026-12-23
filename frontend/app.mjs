@@ -18,18 +18,62 @@ function setURL(mode='replace'){
  const h=vol&&active?pageFragment(vol.id,active.id,active.chapterId):location.pathname+location.search;
  history[mode+'State'](null,'',h);
 }
+let titleAscending=true;
+const titleSelection=()=>readLocal('apex-reader.title-favorite',false);
+function titleTab(id,focus=false){
+ for(const b of got('titleTabs').querySelectorAll('[role=tab]')){
+  const selected=b.dataset.tabTarget===id;
+  b.setAttribute('aria-selected',String(selected));b.tabIndex=selected?0:-1;
+  got(b.getAttribute('aria-controls')).hidden=!selected;
+  if(selected&&focus)b.focus();
+ }
+ got('titleMenu').hidden=true;$('[data-action=title-menu]').setAttribute('aria-expanded','false');
+}
+got('titleTabs').addEventListener('keydown',e=>{
+ const tabs=[...got('titleTabs').querySelectorAll('[role=tab]')],i=tabs.indexOf(document.activeElement);
+ const next=e.key==='Home'?0:e.key==='End'?tabs.length-1:e.key==='ArrowLeft'?i-1:e.key==='ArrowRight'?i+1:null;
+ if(i<0||next===null)return;e.preventDefault();titleTab(tabs[(next+tabs.length)%tabs.length].dataset.tabTarget,true);
+});
 function library(){
  observer?.disconnect();R.hidden=true;got('library').hidden=false;
- const wrap=got('volumes'), state=progress();wrap.replaceChildren();
- for(const v of manifest.volumes){
-  const card=el('article',null,'volume'), img=el('img'), c=el('div'), cover=sortPages(v.pages)[0];
-  const vimg=variant(cover);img.src=vimg.path;img.alt=cover.alt;img.width=vimg.width;img.height=vimg.height;img.loading='lazy';
-  c.append(el('h2',v.title),el('p',v.pages.length+' folhas · '+v.chapters.length+' capítulos'));
-  const resume=resolveBookmark(v,state[v.id]);const b=action('open',resume?'Continuar · '+label(resume):'Começar leitura');
-  if(resume){const ch=v.chapters.find(c=>c.id===resume.chapterId);c.append(el('p',(ch?ch.title+' · ':'Última leitura · ')+label(resume)+' · folha '+(sortPages(v.pages).findIndex(p=>p.id===resume.id)+1)+' de '+v.pages.length,'resume'));}b.className='primary';b.dataset.volume=v.id;b.dataset.page=resume?.id??cover.id;c.append(b);
-  const ul=el('ul');for(const ch of v.chapters){const li=el('li'),bt=action('open',ch.title);bt.dataset.volume=v.id;bt.dataset.page=ch.firstPageId;li.append(bt);ul.append(li);}c.append(ul);card.append(img,c);wrap.append(card);
- }
+ const state=progress(),ordered=[...manifest.volumes].sort((a,b)=>a.ordinal-b.ordinal);
+ const latest=ordered.find(v=>v.id===readLocal(key()+'.last-volume','')&&resolveBookmark(v,state[v.id]))??ordered.find(v=>resolveBookmark(v,state[v.id]))??ordered[0];
+ const resume=resolveBookmark(latest,state[latest.id]), current=sortPages(latest.pages);
+ const read=got('titleRead');read.dataset.volume=latest.id;read.dataset.page=resume?.id??current[0].id;read.textContent=resume?'▥ Continuar · '+label(resume):'▥ Ler';
+ const cover=ordered[0].pages.find(x=>x.kind==='cover')??sortPages(ordered[0].pages)[0];
+ const publishedCounts=ordered.reduce((n,v)=>n+v.chapters.length,0),leafCounts=ordered.reduce((n,v)=>n+v.pages.length,0);
+ got('titleFacts').textContent=ordered.length+' volumes · '+publishedCounts+' capítulos · '+leafCounts+' folhas';
+ got('titleCover').src=variant(cover).path;got('titleCover').alt=cover.alt;got('titleBackdrop').src=variant(cover).path;
+ got('titleBookmark').setAttribute('aria-pressed',String(!!titleSelection()));
+ got('titleEdition').textContent=manifest.mode==='fixture'?'Edição demonstrativa com páginas sintéticas.':'Edição de leitura local.';
+ const covers=got('titleCovers');covers.replaceChildren();
+ for(const v of ordered){const c=v.pages.find(x=>x.kind==='cover');if(!c)continue;const item=el('figure'),im=el('img');im.src=variant(c).path;im.alt=c.alt;im.loading='lazy';item.append(im,el('figcaption','Volume '+v.ordinal));covers.append(item);}
+ titleChapterList();
 }
+function titleChapterList(){
+ const wrap=got('volumes'), state=progress(), order=[...manifest.volumes].sort((a,b)=>a.ordinal-b.ordinal);
+ const filter=got('chapterQuery').value.trim().toLocaleLowerCase('pt-BR');
+ wrap.replaceChildren();let count=0,ordinal=0;
+ const indexed=order.map(v=>({v,entries:v.chapters.map(c=>({c,n:++ordinal}))}));
+ if(!titleAscending)indexed.reverse();
+ for(const {v,entries}of indexed){
+  const selection=entries.filter(({c,n})=>!filter||c.title.toLocaleLowerCase('pt-BR').includes(filter)||String(n)===filter);
+  if(!selection.length)continue;
+  const cover=el('details',null,'title-volume'),heading=el('summary');cover.open=true;
+  heading.append(el('strong','Volume '+v.ordinal),el('span',entries.length>1?'Cap. '+entries[0].n+'–'+entries.at(-1).n:'Cap. '+entries[0].n),el('span',String(selection.length),'volume-count'));cover.append(heading);
+  const current=resolveBookmark(v,state[v.id]), sorted=sortPages(v.pages);
+  for(const {c,n}of titleAscending?selection:[...selection].reverse()){
+   const ch=el('article',null,'chapter-card'),firstIndex=sorted.findIndex(x=>x.id===c.firstPageId),lastIndex=sorted.findIndex(x=>x.id===c.lastPageId),readIndex=current?sorted.findIndex(x=>x.id===current.id):-1;
+   const started=current?.chapterId===c.id, button=action('open','');button.dataset.volume=v.id;button.dataset.page=started?current.id:c.firstPageId;
+   const badge=el('span','BR','chapter-language');badge.setAttribute('aria-label','Português do Brasil');
+   button.append(badge,el('strong',c.title),el('span','›','chapter-arrow'));
+   ch.append(button);const meta=el('div',null,'chapter-meta');meta.append(el('span',lastIndex-firstIndex+1+' páginas'),el('span',started?'Em leitura':readIndex>lastIndex?'Antes do marcador':'Disponível'));ch.append(meta);cover.append(ch);count++;
+  }
+  wrap.append(cover);
+ }
+ if(!count)wrap.append(el('p',filter?'Nenhum capítulo encontrado.':'Nenhum capítulo disponível nesta edição.','chapter-empty'));
+}
+got('chapterQuery').addEventListener('input',()=>manifest&&titleChapterList());
 function open(v,id,mode='push',recovered=false){
  routeRecovery=recovered;const warning=got('recovery');
  warning.hidden=!recovered;warning.textContent=recovered?'Esta página não está nesta edição. Abri um ponto próximo sem alterar seu marcador.':'';
@@ -90,7 +134,7 @@ function position(save=true){
   cbutton.title=ch?ch.chapter.title:'Sem capítulo nessa direção';vbutton.title=v?v.title:'Sem volume nessa direção';
  }
  got('copyFallback').hidden=true;got('copyStatus').textContent='';
- if(save&&!routeRecovery){writeLocal(key(),{...progress(),[vol.id]:bookmarkFor(active)});setURL();}
+ if(save&&!routeRecovery){writeLocal(key(),{...progress(),[vol.id]:bookmarkFor(active)});writeLocal(key()+'.last-volume',vol.id);setURL();}
 }
 function draw(rebuildMenus=false){
  observer?.disconnect();controls();const long=pref.mode==='long'||pref.mode==='wide';g=groupsFor(pages,pref.mode,pref.offset);gid=groupAt(g,active.id);
@@ -127,6 +171,12 @@ dialog.querySelector('[role=tablist]').addEventListener('keydown',e=>{
 dialog.addEventListener('click',e=>{const t=e.target.closest('[role=tab]');if(t)chooseTab(t);});
 function goLibrary(){vol=null;active=null;setURL('push');library();got('main').focus();}
 document.addEventListener('click',e=>{const b=e.target.closest('button[data-action]');if(!b)return;switch(b.dataset.action){
+case 'title-menu':{const n=got('titleMenu');n.hidden=!n.hidden;b.setAttribute('aria-expanded',String(!n.hidden));break;}
+case 'title-search':{const n=got('titleSearch');n.hidden=!n.hidden;b.setAttribute('aria-expanded',String(!n.hidden));if(!n.hidden){titleTab('chapters');got('chapterQuery').focus();}break;}
+case 'title-tab':titleTab(b.dataset.tabTarget,b.hasAttribute('role'));break;
+case 'title-sort':titleAscending=!titleAscending;titleChapterList();break;
+case 'bookmark-title':{const active=!titleSelection();writeLocal('apex-reader.title-favorite',active);b.setAttribute('aria-pressed',String(active));break;}
+case 'synopsis':{const n=got('synopsisMore');n.hidden=!n.hidden;b.setAttribute('aria-expanded',String(!n.hidden));b.textContent=n.hidden?'⌄ Ver mais ⌄':'⌃ Mostrar menos ⌃';break;}
 case 'open':{const v=manifest.volumes.find(x=>x.id===b.dataset.volume);if(v)open(v,b.dataset.page);break;}
 case 'menu':R.classList.remove('minimal');menu(!panel.hidden,b);break;
 case 'settings':if(!dialog.open)dialog.showModal();break;
