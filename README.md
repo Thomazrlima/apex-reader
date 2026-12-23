@@ -16,7 +16,7 @@
 
   Recife, 2004 &nbsp;·&nbsp; Automobilismo &nbsp;·&nbsp; Esporte &nbsp;·&nbsp; Drama
 
-  <sub>Volume 1 completo &nbsp; · &nbsp; Volume 2 em andamento &nbsp; · &nbsp; Português (Brasil)</sub>
+  <sub>Volume 1 completo &nbsp; · &nbsp; Volume 2 em andamento &nbsp; · &nbsp; 6 idiomas</sub>
 
 </div>
 
@@ -30,6 +30,17 @@ Entre a escola, a família e o custo de uma volta, aprender a correr significa m
 
 **APEX** é uma história sobre o automobilismo de fim de semana e as pessoas que tornam uma corrida possível.
 
+## Edições disponíveis
+
+| Volume | Estado | Folhas publicadas |
+| :--- | :--- | ---: |
+| 01 | Completo | 102 |
+| 02 | Em andamento | 7 |
+
+A edição pública atual reúne **109 folhas**, sendo 101 narrativas. Além do português do Brasil, o leitor disponibiliza **English**, **Français**, **Español (Latino)**, **Português (Portugal)** e **日本語**.
+
+A arte-base permanece a mesma: o leitor usa somente a camada de tradução do idioma escolhido. O limite é de 50 MB para a mídia-base e 60 MB por volume para a base mais a camada selecionada; originais e fontes editoriais permanecem privados.
+
 ## Uma leitura feita para o mangá
 
 O APEX Reader é o leitor digital oficial da obra. Sua interface prioriza a página, preservando a proporção da arte e deixando a navegação em segundo plano.
@@ -41,9 +52,9 @@ O APEX Reader é o leitor digital oficial da obra. Sua interface prioriza a pág
 | **Celular** | Leitura contínua em tela cheia, zoom e controles compactos. |
 | **Desktop** | Navegação por teclado, ajustes de imagem e painel lateral. |
 | **Preferências** | Temas, animações opcionais e retomada de leitura no próprio navegador. |
-| **Compartilhamento** | Link da obra ou da página atual, preservando a localização de leitura. |
+| **Links diretos** | Abra a obra ou retome uma página pelo endereço de leitura. |
 
-Não é necessário criar conta para ler. O progresso, a marcação de obra salva e as preferências são armazenados localmente no navegador. A edição em português do Brasil e as cinco traduções autorizadas estão disponíveis no [leitor oficial](https://apex-reader-demo-thomaz.admirablepeacock64.chatgpt.site).
+Não é necessário criar conta para ler. O progresso, a marcação de obra salva e as preferências são armazenados localmente no navegador. Comece a leitura no [leitor oficial](https://apex-reader-demo-thomaz.admirablepeacock64.chatgpt.site).
 
 > A direção de leitura é configurável; não é necessário espelhar a arte. As páginas preservam a ordem narrativa da edição.
 
@@ -73,7 +84,7 @@ O código do leitor é público. Este repositório não distribui originais do m
 
 ### Compromissos de distribuição
 
-- Hospedagem e distribuição a **R$ 0**, sem ativar cobrança automática.
+- Hospedagem e distribuição com objetivo de **R$ 0**, sem ativar cobrança automática.
 - No máximo **50 MB decimais (50.000.000 bytes) da mídia-base por volume**, incluindo capas, editoriais, contracapas, thumbnails e variantes. A base mais a camada de um idioma tem teto de 60 MB, conforme a decisão posterior de localização.
 - Preservação dos originais e publicação somente da edição autorizada.
 - Qualidade visual e navegação rápida, sem substituir a verificação editorial pela compressão ou pelo teste automatizado.
@@ -111,7 +122,7 @@ Veja o [guia de testes](docs/testing-ci.md) para o smoke visual e o verificador 
 <details>
 <summary><strong>Produto, engenharia e publicação</strong></summary>
 
-- [Decisões vigentes e gates V23](docs/current-release-decisions.md).
+- [Decisões de arquitetura e publicação V23](docs/current-release-decisions.md).
 - [Visão do produto](docs/product.md) e [roadmap](docs/roadmap.md).
 - [Arquitetura](docs/architecture.md) e [decisão de hospedagem](docs/adr/0001-hosting.md).
 - [Interface e acessibilidade](docs/ui-reader.md).
