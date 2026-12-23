@@ -39,3 +39,15 @@ The report includes physical bytes/margin, dimensions, hashes/paths, selected co
 ## Limitations
 
 One volume per invocation. No CDN or frontend, no PDF extraction, no image-generation/editing, no automatic publishing, no original-resolution zoom variant in this 50 MB budget. A future trusted source adapter can prepare multiple volumes and merge manifests under a separate verified process. Private provenance and source hashes do not enter the public schema manifest. All private asset preparation stays outside this code directory.
+
+## Approved cover replacement (offline)
+
+`replace_cover.py` is an optional private-package maintenance command. It verifies a single-volume ZIP's paths, CRC, declared image bytes, hashes, decoders, dimensions and cover ordering; requires explicit approval and exact PNG SHA-256; creates a deterministic, new ZIP. It re-encodes only the cover at q93 (then q92/90/88 only if necessary for the hard cap), preserves the native canvas, updates the cover's hash-addressed path and manifest, and proves all non-cover images and page metadata remain byte-identical. It writes a separate provenance/QA record and always sets `visualReviewRequired`. No overwrite of masters or old archive; no automatic deployment. If the archive has private provenance, never upload that metadata or private source files to a public host.
+
+```sh
+python -m unittest -v test_assets.py test_replace_cover.py
+python replace_cover.py --input previous-private.zip --master approved-cover.png \
+  --expected-sha256 APPROVED_SHA256 --approved --output new-private.zip
+```
+
+Use the synthetic fixture in tests only. The private provenance and generated reports are not public source.
