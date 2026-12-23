@@ -131,7 +131,15 @@ function titleChapterList(){
  const visible=matched.slice((titlePage-1)*TITLE_PAGE_LIMIT,titlePage*TITLE_PAGE_LIMIT);
  const pageGroups=new Map();
  for(const entry of visible){const group=pageGroups.get(entry.v);if(group)group.push(entry);else pageGroups.set(entry.v,[entry]);}
- got('titlePagination').hidden=!matched.length;got('titlePageCurrent').textContent=String(titlePage);got('titlePageTotal').textContent='/ '+total;
+ got('titlePagination').hidden=!matched.length;
+ got('titlePageReport').textContent='Página '+titlePage+' de '+total;
+ const numbers=got('titlePageNumbers');numbers.replaceChildren();
+ const shown=total<=5?Array.from({length:total},(_,i)=>i+1):[...new Set([1,titlePage-1,titlePage,titlePage+1,total].filter(n=>n>=1&&n<=total))].sort((a,b)=>a-b);
+ for(const [i,n]of shown.entries()){
+  if(i&&n-shown[i-1]>1){const dots=el('span','…','title-page-gap');dots.setAttribute('aria-hidden','true');numbers.append(dots);}
+  const item=action('title-page-number',String(n));item.dataset.pageNumber=n;item.setAttribute('aria-label','Página '+n+' de '+total);
+  if(n===titlePage)item.setAttribute('aria-current','page');numbers.append(item);
+ }
  got('titlePagePrev').disabled=titlePage===1;got('titlePageNext').disabled=titlePage===total;
  for(const [v,selection]of pageGroups){
   const first=Math.min(...selection.map(x=>x.n)),last=Math.max(...selection.map(x=>x.n));
@@ -357,6 +365,7 @@ case 'title-tab':titleTab(b.dataset.tabTarget,b.hasAttribute('role')||titleDrawe
 case 'title-sort':titleAscending=!titleAscending;titlePage=1;titleChapterList();break;
 case 'title-page-prev':changeTitlePage(-1);break;
 case 'title-page-next':changeTitlePage(1);break;
+case 'title-page-number':{const page=Number(b.dataset.pageNumber);if(page!==titlePage)changeTitlePage(page-titlePage);break;}
 case 'title-language':titleLanguage(got('titleLanguagePanel').hidden,true);break;
 case 'title-language-current':titleLanguage(false,true);break;
 case 'copy-title':void copyTitle();break;
