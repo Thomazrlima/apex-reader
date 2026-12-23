@@ -334,6 +334,8 @@ function goLibrary(){
 document.addEventListener('click',e=>{if(!got('titleLanguagePanel').hidden&&!e.target.closest('#titleLanguagePanel,#titleLanguage'))titleLanguage(false);const b=e.target.closest('button[data-action]');if(!b||b.disabled||(!manifest&&(b.hasAttribute('data-needs-manifest')||b.dataset.action==='open')))return;switch(b.dataset.action){
 case 'title-menu':titleMenu(!titleDrawer.open,true);break;
 case 'title-menu-close':titleMenu(false,true);break;
+case 'open-privacy':if(!got('titlePrivacy').open)got('titlePrivacy').showModal();break;
+case 'close-privacy':got('titlePrivacy').close();break;
 case 'title-theme':titleDrawerView(true);break;
 case 'title-theme-back':titleDrawerView(false);break;
 case 'title-theme-select':{const theme=b.dataset.themeChoice;if(choices.theme.includes(theme)){pref.theme=theme;persistPreference('theme');document.body.dataset.theme=theme;syncDrawerTheme();}break;}
