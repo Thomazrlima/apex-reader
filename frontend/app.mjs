@@ -115,8 +115,15 @@ function figure(page,lazy=false){
  const f=el('figure');f.dataset.page=page.id;const v=variant(page);f.style.setProperty('--ratio',v.width/v.height);f.style.setProperty('--native',v.width+'px');
  const im=el('img');im.width=v.width;im.height=v.height;im.alt=page.alt;im.decoding='async';im.loading=lazy?'lazy':'eager';im.draggable=false;
  const error=el('div');error.hidden=true;error.setAttribute('role','alert');const retry=action('retry','Tentar novamente');error.append(el('p','A página não carregou.'),retry);f.append(im,error);
- im.onload=()=>{error.hidden=true;im.hidden=false};im.onerror=()=>{im.hidden=true;error.hidden=false};
- retry.addEventListener('click',()=>{error.hidden=true;im.hidden=false;im.removeAttribute('src');requestAnimationFrame(()=>im.src=v.path);});
+ let retrying=false;
+ const resetRetry=()=>{retrying=false;retry.removeAttribute('aria-disabled');error.removeAttribute('aria-busy');retry.textContent='Tentar novamente';};
+ im.onload=()=>{const refocus=document.activeElement===retry;resetRetry();error.hidden=true;im.hidden=false;if(refocus)S.focus({preventScroll:true});};
+ im.onerror=()=>{resetRetry();im.hidden=true;error.hidden=false;};
+ retry.addEventListener('click',()=>{
+  if(retrying)return;
+  retrying=true;retry.setAttribute('aria-disabled','true');error.setAttribute('aria-busy','true');retry.textContent='Tentando novamente…';
+  im.removeAttribute('src');requestAnimationFrame(()=>{if(retry.isConnected)im.src=v.path;});
+ });
  im.src=v.path;return f;
 }
 const labels={cover:'Capa',backcover:'Contracapa',frontmatter:'Editorial',spread:'Abertura'};
@@ -137,7 +144,13 @@ function position(save=true){
  got('panelCounter').textContent=got('counter').textContent;
  const pr=got('progress');pr.max=pages.length;pr.value=id+1;pr.dir=pref.dir;R.style.setProperty('--segment',100/pages.length+'%');R.style.setProperty('--bar-fill',pages.length>1?(id/(pages.length-1)*100)+'%':'100%');R.dataset.direction=pref.dir;pr.setAttribute('aria-valuetext',label(active)+' — folha '+(id+1)+' de '+pages.length);
  if(got('jump').options.length){got('jump').value=active.id;got('chapter').value=c?.id??'';}
- for(const [id,step]of [['left',stepForSide(pref.dir,'left')],['right',stepForSide(pref.dir,'right')]]){const b=got(id);b.dataset.action=step===1?'next':'prev';iconLabel(b,id,step===1?'Próxima':'Anterior',id==='right');b.disabled=step===1?gid>=g.length-1:gid===0;}
+ for(const [id,step]of [['left',stepForSide(pref.dir,'left')],['right',stepForSide(pref.dir,'right')]]){
+  const b=got(id),atEnd=step===1&&gid>=g.length-1,continuation=atEnd?volumeTarget(manifest.volumes,vol.id,1):null;
+  b.dataset.action=continuation?'volume-next':step===1?'next':'prev';
+  iconLabel(b,id,continuation?'Vol. '+continuation.ordinal:step===1?'Próxima':'Anterior',id==='right');
+  if(continuation)b.setAttribute('aria-label','Ir para o volume '+continuation.ordinal);else b.removeAttribute('aria-label');
+  b.disabled=!continuation&&(step===1?atEnd:gid===0);
+ }
  for(const [name,delta] of [['prev',-1],['next',1]]){
   const ch=chapterTarget(manifest.volumes,vol.id,active.id,delta);
   const v=volumeTarget(manifest.volumes,vol.id,delta);
