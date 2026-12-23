@@ -34,7 +34,8 @@ function setURL(mode='replace'){
  const h=vol&&active?pageFragment(vol.id,active.id,active.chapterId):location.pathname+location.search;
  history[mode+'State'](null,'',h);
 }
-let titleAscending=true;
+let titleAscending=true,titlePage=1;
+const TITLE_PAGE_LIMIT=50;
 const titleSelection=()=>readLocal('apex-reader.title-favorite',false);
 function syncTitleBookmark(){
  const b=got('titleBookmark'), saved=!!titleSelection();b.setAttribute('aria-pressed',String(saved));b.title=saved?'Remover dos salvos':'Salvar obra';
@@ -125,13 +126,19 @@ function titleChapterList(){
  wrap.replaceChildren();let count=0,ordinal=0;
  const indexed=order.map(v=>({v,entries:v.chapters.map(c=>({c,n:++ordinal}))}));
  if(!titleAscending)indexed.reverse();
- for(const {v,entries}of indexed){
-  const selection=entries.filter(({c,n})=>!filter||c.title.toLocaleLowerCase('pt-BR').includes(filter)||String(n)===filter);
-  if(!selection.length)continue;
+ const matched=indexed.flatMap(({v,entries})=>(titleAscending?entries:[...entries].reverse()).filter(({c,n})=>!filter||c.title.toLocaleLowerCase('pt-BR').includes(filter)||String(n)===filter).map(entry=>({...entry,v})));
+ const total=Math.max(1,Math.ceil(matched.length/TITLE_PAGE_LIMIT));titlePage=Math.min(total,Math.max(1,titlePage));
+ const visible=matched.slice((titlePage-1)*TITLE_PAGE_LIMIT,titlePage*TITLE_PAGE_LIMIT);
+ const pageGroups=new Map();
+ for(const entry of visible){const group=pageGroups.get(entry.v);if(group)group.push(entry);else pageGroups.set(entry.v,[entry]);}
+ got('titlePagination').hidden=!matched.length;got('titlePageCurrent').textContent=String(titlePage);got('titlePageTotal').textContent='/ '+total;
+ got('titlePagePrev').disabled=titlePage===1;got('titlePageNext').disabled=titlePage===total;
+ for(const [v,selection]of pageGroups){
+  const first=Math.min(...selection.map(x=>x.n)),last=Math.max(...selection.map(x=>x.n));
   const cover=el('details',null,'title-volume'),heading=el('summary');cover.open=true;
-  const countEl=el('span',String(selection.length),'volume-count');countEl.append(uiIcon('down'));heading.append(el('strong','Volume '+v.ordinal+( /parcial/i.test(v.title)?' (parcial)':'')),el('span',entries.length>1?'Cap. '+entries[0].n+'–'+entries.at(-1).n:'Cap. '+entries[0].n),countEl);cover.append(heading);
+  const countEl=el('span',String(selection.length),'volume-count');countEl.append(uiIcon('down'));heading.append(el('strong','Volume '+v.ordinal+( /parcial/i.test(v.title)?' (parcial)':'')),el('span',first!==last?'Cap. '+first+'–'+last:'Cap. '+first),countEl);cover.append(heading);
   const current=resolveBookmark(v,state[v.id]), sorted=sortPages(v.pages);
-  for(const {c,n}of titleAscending?selection:[...selection].reverse()){
+  for(const {c,n}of selection){
    const ch=el('article',null,'chapter-card'),firstIndex=sorted.findIndex(x=>x.id===c.firstPageId),lastIndex=sorted.findIndex(x=>x.id===c.lastPageId),readIndex=current?sorted.findIndex(x=>x.id===current.id):-1;
    const chapterPages=chapterScope(v,c.firstPageId).pages,started=!!current&&chapterScope(v,current.id).chapter?.id===c.id, button=action('open','');button.dataset.volume=v.id;button.dataset.chapter=c.id;button.dataset.page=chapterEntry(v,c.id).id;
    const badge=el('span',null,'chapter-language flag-br');badge.setAttribute('aria-label','Português (Brasil)');badge.setAttribute('role','img');badge.title='Português (Brasil)';
@@ -142,7 +149,12 @@ function titleChapterList(){
  }
  if(!count)wrap.append(el('p',filter?'Nenhum capítulo encontrado.':'Nenhum capítulo disponível nesta edição.','chapter-empty'));
 }
-got('chapterQuery').addEventListener('input',()=>manifest&&titleChapterList());
+got('chapterQuery').addEventListener('input',()=>{titlePage=1;if(manifest)titleChapterList();});
+function changeTitlePage(step){
+ titlePage+=step;titleChapterList();
+ const wrap=got('volumes');wrap.focus({preventScroll:true});
+ wrap.scrollIntoView({block:'start',behavior:pref.motion&&!matchMedia('(prefers-reduced-motion: reduce)').matches?'smooth':'auto'});
+}
 // Other tabs may move the bookmark while this tab is already on the shelf.
 function refreshShelfProgress(){
  if(!manifest||!R.hidden)return;refreshResume();
@@ -340,9 +352,11 @@ case 'title-theme':titleDrawerView(true);break;
 case 'title-theme-back':titleDrawerView(false);break;
 case 'title-theme-select':{const theme=b.dataset.themeChoice;if(choices.theme.includes(theme)){pref.theme=theme;persistPreference('theme');document.body.dataset.theme=theme;syncDrawerTheme();}break;}
 case 'title-read':titleMenu(false);got('titleRead').click();break;
-case 'title-search':{const n=got('titleSearch');n.hidden=!n.hidden;b.setAttribute('aria-expanded',String(!n.hidden));if(!n.hidden){titleTab('chapters');got('chapterQuery').focus();}else{got('chapterQuery').value='';titleChapterList();}break;}
+case 'title-search':{const n=got('titleSearch');n.hidden=!n.hidden;b.setAttribute('aria-expanded',String(!n.hidden));if(!n.hidden){titleTab('chapters');got('chapterQuery').focus();}else{got('chapterQuery').value='';titlePage=1;titleChapterList();}break;}
 case 'title-tab':titleTab(b.dataset.tabTarget,b.hasAttribute('role')||titleDrawer.contains(b));break;
-case 'title-sort':titleAscending=!titleAscending;titleChapterList();break;
+case 'title-sort':titleAscending=!titleAscending;titlePage=1;titleChapterList();break;
+case 'title-page-prev':changeTitlePage(-1);break;
+case 'title-page-next':changeTitlePage(1);break;
 case 'title-language':titleLanguage(got('titleLanguagePanel').hidden,true);break;
 case 'title-language-current':titleLanguage(false,true);break;
 case 'copy-title':void copyTitle();break;
