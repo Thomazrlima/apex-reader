@@ -173,3 +173,39 @@ body[data-theme=dark] #library .title-banner::after{background:linear-gradient(1
  .chapter-card button{min-height:32px;grid-template-columns:21px 1fr 15px;font-size:13.5px;gap:6px}
  .chapter-meta{padding-left:27px;font-size:12px;line-height:1.35}
 }
+
+/* Shared control alignment, with a local SVG sprite and no icon font. */
+.icon-sprite{position:absolute;width:0;height:0;overflow:hidden;pointer-events:none}
+.ui-icon{display:inline-block;flex:0 0 auto;width:19px;height:19px;vertical-align:middle;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+button:focus-visible,summary:focus-visible,#titleSearch input:focus-visible{outline:2px solid #ff8b73;outline-offset:2px}
+#library button,#reader button{font-family:inherit}
+.title-icon,.title-actions>button,.title-sort button,#top button,#nav button,#restore,#panel header button,#settings header button{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:42px;border-radius:6px;line-height:1.17}
+.title-icon,.title-sort button,#top [data-action=menu],#restore,#panel header button,#settings header button{width:42px;padding:0;flex-shrink:0}
+.title-actions #titleBookmark,#synopsisToggle{color:#211610}
+.title-actions #titleRead{min-width:0;padding:0 10px;font-size:.88rem}
+#titleRead span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#synopsisToggle .ui-icon{width:13px;height:13px;margin-right:4px}
+.volume-count{display:inline-flex;align-items:center;gap:4px}
+.volume-count::after,.title-volume[open] .volume-count::after{content:none}
+.title-volume[open] .volume-count .ui-icon{transform:rotate(180deg)}
+.chapter-card button{grid-template-columns:21px minmax(0,1fr) 16px}
+.chapter-card button strong,.chapter-meta span{min-width:0;overflow-wrap:anywhere}
+.reader-heading{display:grid;min-width:0;justify-items:center;gap:1px;padding:3px 0}
+.reader-heading .brand{font-size:.95rem;line-height:1;font-weight:700}
+.reader-heading [data-brand-image]{max-width:110px;height:17px}
+.reader-heading #title{max-width:100%;font-size:.7rem;line-height:1.25}
+[data-brand-image][hidden],[data-brand-fallback][hidden]{display:none!important}
+.reader-actions button{min-width:0;white-space:normal;overflow-wrap:anywhere}
+.reader-actions button>.ui-icon,#prefs .segment .ui-icon,#prefs [role=tab] .ui-icon{width:15px;height:15px;margin-right:3px}
+@media(max-width:740px){#top .back-label{display:none}#top button{width:42px;padding:0}#titleSearch input{width:100%;min-width:0}.title-sort button{height:42px}.chapter-card button{min-height:42px}.chapter-meta{gap:5px}.reader-actions button{font-size:.75rem}}
+#library .mast [data-brand-image]{height:28px;max-width:160px}
+#library .mast .ui-icon,#titleRead .ui-icon{width:21px;height:21px}
+#library .mast .title-icon{background:#191919c9}
+@media(min-width:741px){
+ #library .mast [data-brand-image]{height:34px}
+ .title-actions{grid-template-columns:44px 44px minmax(210px,420px)}
+ .title-actions button{min-height:44px}
+ .title-actions #titleRead{font-size:.95rem}
+ .title-summary p{max-width:82ch}
+ .title-summary:not(.is-expanded) #synopsis{mask-image:none}
+}

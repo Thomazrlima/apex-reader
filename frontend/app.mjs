@@ -1,5 +1,11 @@
 import{sortPages,groupsFor,groupAt,pageForGesture,readLocal,writeLocal,validManifest,chapterTarget,volumeTarget,pageFragment,manifestRequest,progressStorageKey,bookmarkFor,resolveBookmark,resolveDeepLink,migrateReaderPreferences,serializeReaderPreferences,stepForSide}from './reader-model.mjs';
 const $=s=>document.querySelector(s), got=id=>document.getElementById(id), el=(tag,text,cl)=>{const n=document.createElement(tag);if(text)n.textContent=text;if(cl)n.className=cl;return n};
+const uiIcon=name=>{const ns='http://www.w3.org/2000/svg', svg=document.createElementNS(ns,'svg'), use=document.createElementNS(ns,'use');svg.setAttribute('class','ui-icon');svg.setAttribute('aria-hidden','true');svg.setAttribute('focusable','false');use.setAttribute('href','#ui-'+name);svg.append(use);return svg;};
+const iconLabel=(node,icon,label,after=false)=>{const text=el('span',label);node.replaceChildren(...(after?[text,uiIcon(icon)]:[uiIcon(icon),text]));};
+for(const img of document.querySelectorAll('[data-brand-image]')){
+ const sync=()=>{const fallback=img.nextElementSibling;const ready=!!img.getAttribute('src')&&img.complete&&img.naturalWidth>0;img.hidden=!ready;if(fallback?.matches('[data-brand-fallback]'))fallback.hidden=ready;};
+ img.addEventListener('load',sync);img.addEventListener('error',sync);sync();
+}
 const R=got('reader'), P=got('pages'), S=got('surface'), panel=got('panel'), opts=got('prefs'), mobile=matchMedia('(max-width:740px)');
 const defaults={mode:mobile.matches?'single':'double',dir:'ltr',offset:false,theme:'dark',fit:'screen',zoom:'1',bar:'bottom',pin:true,header:true,motion:false,barStyle:'line',hints:true};
 const choices={mode:['single','double','long','wide'],dir:['rtl','ltr'],theme:['dark','light','cream'],fit:['screen','width','height','native'],zoom:['1','1.25','1.5','2'],bar:['bottom','top','left','right','none'],barStyle:['line','segments','hidden']};
@@ -42,7 +48,7 @@ function library(){
  const state=progress(),ordered=[...manifest.volumes].sort((a,b)=>a.ordinal-b.ordinal);
  const latest=ordered.find(v=>v.id===readLocal(key()+'.last-volume','')&&resolveBookmark(v,state[v.id]))??ordered.find(v=>resolveBookmark(v,state[v.id]))??ordered[0];
  const resume=resolveBookmark(latest,state[latest.id]), current=sortPages(latest.pages);
- const read=got('titleRead');read.dataset.volume=latest.id;read.dataset.page=resume?.id??current[0].id;read.textContent=resume?'▥ Continuar · '+label(resume):'▥ Ler';
+ const read=got('titleRead');read.dataset.volume=latest.id;read.dataset.page=resume?.id??current[0].id;iconLabel(read,'book',resume?'Continuar · '+label(resume):'Ler');
  const cover=ordered[0].pages.find(x=>x.kind==='cover')??sortPages(ordered[0].pages)[0];
  const publishedCounts=ordered.reduce((n,v)=>n+v.chapters.length,0),leafCounts=ordered.reduce((n,v)=>n+v.pages.length,0);
  got('titleFacts').textContent=ordered.length+' volumes · '+publishedCounts+' capítulos · '+leafCounts+' folhas';
@@ -63,14 +69,14 @@ function titleChapterList(){
   const selection=entries.filter(({c,n})=>!filter||c.title.toLocaleLowerCase('pt-BR').includes(filter)||String(n)===filter);
   if(!selection.length)continue;
   const cover=el('details',null,'title-volume'),heading=el('summary');cover.open=true;
-  heading.append(el('strong','Volume '+v.ordinal),el('span',entries.length>1?'Cap. '+entries[0].n+'–'+entries.at(-1).n:'Cap. '+entries[0].n),el('span',String(selection.length),'volume-count'));cover.append(heading);
+  const countEl=el('span',String(selection.length),'volume-count');countEl.append(uiIcon('down'));heading.append(el('strong','Volume '+v.ordinal),el('span',entries.length>1?'Cap. '+entries[0].n+'–'+entries.at(-1).n:'Cap. '+entries[0].n),countEl);cover.append(heading);
   const current=resolveBookmark(v,state[v.id]), sorted=sortPages(v.pages);
   for(const {c,n}of titleAscending?selection:[...selection].reverse()){
    const ch=el('article',null,'chapter-card'),firstIndex=sorted.findIndex(x=>x.id===c.firstPageId),lastIndex=sorted.findIndex(x=>x.id===c.lastPageId),readIndex=current?sorted.findIndex(x=>x.id===current.id):-1;
    const started=current?.chapterId===c.id, button=action('open','');button.dataset.volume=v.id;button.dataset.page=started?current.id:c.firstPageId;
    const badge=el('span',null,'chapter-language');badge.setAttribute('aria-label','Português (Brasil)');badge.setAttribute('role','img');badge.title='Português (Brasil)';
-   button.append(badge,el('strong',c.title),el('span','›','chapter-arrow'));
-   ch.append(button);const meta=el('div',null,'chapter-meta');meta.append(el('span','▤ '+(lastIndex-firstIndex+1)+' páginas'),el('span',started?'● Em leitura':readIndex>lastIndex?'◷ Antes do marcador':'○ Disponível'));ch.append(meta);cover.append(ch);count++;
+   button.append(badge,el('strong',c.title),uiIcon('right'));
+   ch.append(button);const meta=el('div',null,'chapter-meta');meta.append(el('span',(lastIndex-firstIndex+1)+' páginas'),el('span',started?'Em leitura':readIndex>lastIndex?'Antes do marcador':'Disponível'));ch.append(meta);cover.append(ch);count++;
   }
   wrap.append(cover);
  }
@@ -97,7 +103,7 @@ function controls(){
  else{panel.removeAttribute('role');panel.removeAttribute('aria-modal');panel.removeAttribute('aria-labelledby');}
  got('restore').ariaExpanded=String(!panel.hidden);$('#top [data-action=menu]').ariaExpanded=String(!panel.hidden);
  document.body.dataset.theme=pref.theme;P.dataset.fit=pref.fit;P.style.setProperty('--z',pref.zoom);
- got('quickLayout').textContent={single:'▯ Página única',double:'▥ Página dupla',long:'↕ Faixa vertical',wide:'↔ Faixa horizontal'}[pref.mode];
+ iconLabel(got('quickLayout'),pref.mode,{single:'Página única',double:'Página dupla',long:'Faixa vertical',wide:'Faixa horizontal'}[pref.mode]);
  for(const k of Object.keys(pref)){const input=opts.elements[k];if(input.type==='checkbox')input.checked=pref[k];else input.value=pref[k];}
 }
 function menu(mode=!panel.hidden,source){
@@ -128,7 +134,7 @@ function position(save=true){
  got('panelCounter').textContent=got('counter').textContent;
  const pr=got('progress');pr.max=pages.length;pr.value=id+1;pr.dir=pref.dir;R.style.setProperty('--segment',100/pages.length+'%');R.style.setProperty('--bar-fill',pages.length>1?(id/(pages.length-1)*100)+'%':'100%');R.dataset.direction=pref.dir;pr.setAttribute('aria-valuetext',label(active)+' — folha '+(id+1)+' de '+pages.length);
  if(got('jump').options.length){got('jump').value=active.id;got('chapter').value=c?.id??'';}
- for(const [id,step]of [['left',stepForSide(pref.dir,'left')],['right',stepForSide(pref.dir,'right')]]){const b=got(id);b.dataset.action=step===1?'next':'prev';b.textContent=id==='left'?'‹ '+(step===1?'Próxima':'Anterior'):(step===1?'Próxima':'Anterior')+' ›';b.disabled=step===1?gid>=g.length-1:gid===0;}
+ for(const [id,step]of [['left',stepForSide(pref.dir,'left')],['right',stepForSide(pref.dir,'right')]]){const b=got(id);b.dataset.action=step===1?'next':'prev';iconLabel(b,id,step===1?'Próxima':'Anterior',id==='right');b.disabled=step===1?gid>=g.length-1:gid===0;}
  for(const [name,delta] of [['prev',-1],['next',1]]){
   const ch=chapterTarget(manifest.volumes,vol.id,active.id,delta);
   const v=volumeTarget(manifest.volumes,vol.id,delta);
@@ -179,7 +185,7 @@ case 'title-search':{const n=got('titleSearch');n.hidden=!n.hidden;b.setAttribut
 case 'title-tab':titleTab(b.dataset.tabTarget,b.hasAttribute('role'));break;
 case 'title-sort':titleAscending=!titleAscending;titleChapterList();break;
 case 'bookmark-title':{const active=!titleSelection();writeLocal('apex-reader.title-favorite',active);b.setAttribute('aria-pressed',String(active));break;}
-case 'synopsis':{const section=b.closest('.title-summary');const expanded=section.classList.toggle('is-expanded');b.setAttribute('aria-expanded',String(expanded));b.textContent=expanded?'⌃ Mostrar menos ⌃':'⌄ Ver mais ⌄';break;}
+case 'synopsis':{const section=b.closest('.title-summary');const expanded=section.classList.toggle('is-expanded');b.setAttribute('aria-expanded',String(expanded));iconLabel(b,expanded?'up':'down',expanded?'Mostrar menos':'Ver mais');break;}
 case 'open':{const v=manifest.volumes.find(x=>x.id===b.dataset.volume);if(v)open(v,b.dataset.page);break;}
 case 'menu':R.classList.remove('minimal');menu(!panel.hidden,b);break;
 case 'settings':if(!dialog.open)dialog.showModal();break;
