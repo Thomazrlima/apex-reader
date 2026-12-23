@@ -96,8 +96,7 @@ button[title]:hover, .volume li button:hover,#prefs [role=tab]:hover{background:
 #library .brand{font-size:1.56rem;letter-spacing:-.09em}
 .title-icon{font-size:1.34rem;line-height:1;min-width:44px;border:0;background:#191919ac;color:#fff;border-radius:15px}
 #titleMenu,#titleSearch{position:relative;z-index:3;padding:.65rem;background:var(--panel);border:1px solid var(--line);border-radius:8px}
-#titleMenu button{margin:.15rem}.title-banner{position:relative}.title-banner>#titleBackdrop{position:absolute;pointer-events:none;z-index:-2;width:calc(100% + 2rem);height:350px;left:-1rem;top:-56px;object-fit:cover;object-position:center 40%;filter:blur(3px) brightness(.42);mask-image:linear-gradient(#000 15%,#000d 50%,transparent 100%)}
-.title-banner::after{content:"";position:absolute;z-index:-1;inset:-56px -1rem 0;background:linear-gradient(180deg,#1113 3%,transparent 35%,var(--title-surface) 100%);pointer-events:none}
+#titleMenu button{margin:.15rem}.title-banner{position:relative}
 .title-ident{display:grid;grid-template-columns:minmax(100px,28%) minmax(0,1fr);gap:1rem;align-items:start;padding-top:.65rem}
 #titleCover{width:100%;max-width:206px;height:auto;aspect-ratio:2/3;object-fit:cover;border-radius:6px;box-shadow:0 6px 14px #1114}
 .title-ident h1{margin:.05rem 0 .12rem;font-weight:900;font-size:clamp(2rem,7vw,4rem);letter-spacing:-.045em;line-height:1.12}
@@ -129,7 +128,7 @@ button[title]:hover, .volume li button:hover,#prefs [role=tab]:hover{background:
 #titleCovers{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,150px));gap:.75rem;padding:1rem 0}
 #titleCovers figure{width:auto;min-height:0;aspect-ratio:auto;background:none}#titleCovers figcaption{text-align:center;font-size:.82rem;margin-top:.3rem}
 #title-pane-about{padding:.35rem 0;color:var(--muted)}#titleSearch input{min-height:44px;padding:.5rem;border:1px solid var(--line);border-radius:6px;color:inherit;background:var(--soft)}
-@media(min-width:741px){.title-ident{grid-template-columns:206px minmax(0,1fr);gap:1.65rem}.title-banner>#titleBackdrop{height:458px;object-position:center 29%}.title-actions{grid-template-columns:46px 46px minmax(160px,340px)}}
+@media(min-width:741px){.title-ident{grid-template-columns:206px minmax(0,1fr);gap:1.65rem}.title-actions{grid-template-columns:46px 46px minmax(160px,340px)}}
 @media(max-width:420px){#library{padding-left:16px;padding-right:16px}.title-ident{grid-template-columns:clamp(100px,27vw,115px) minmax(0,1fr)}.chapter-card button{min-height:44px}}
 .title-ident>div{display:flex;flex-direction:column;height:100%;align-self:stretch}
 .title-facts{margin:auto 0 .11rem;color:var(--muted);font-size:clamp(.63rem,2.75vw,.84rem);line-height:1.32}
@@ -141,9 +140,8 @@ button[title]:hover, .volume li button:hover,#prefs [role=tab]:hover{background:
 @font-face{font-family:Poppins;src:url(fonts/poppins-latin-700.woff2) format("woff2");font-weight:700;font-style:normal;font-display:swap}
 :root{font-family:Poppins,system-ui,sans-serif}
 #library{--title-accent:#ff6948}
-body[data-theme=dark] #library{--title-surface:#1a1b1b;--title-surface-alpha:#1a1b1bcc;--soft:#2a2a2a;background:var(--title-surface)}
-body[data-theme=dark] #library .title-banner::after{background:linear-gradient(180deg,#1a1b1b28 0%,#1a1b1b66 45%,#1a1b1bcc 79%,var(--title-surface) 100%)}
-#library .title-banner>#titleBackdrop{filter:blur(2.5px) brightness(.48);object-position:center 33%;height:345px;mask-image:linear-gradient(#000 10%,#000 58%,transparent 100%)}
+body[data-theme=dark] #library{--title-surface:#191919;--soft:#2a2a2a;background:var(--title-surface)}
+
 .title-actions #titleBookmark,#synopsisToggle{color:#fff}
 .title-summary:not(.is-expanded) #synopsis{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden;mask-image:linear-gradient(#000 72%,#0002 100%)}
 .title-summary.is-expanded #synopsis{mask-image:none}
@@ -210,5 +208,14 @@ button:focus-visible,summary:focus-visible,#titleSearch input:focus-visible{outl
  .title-summary:not(.is-expanded) #synopsis{mask-image:none}
 }
 
-/* Gallery: equal cover frames, no cropping or distortion. */
-#titleCovers{grid-template-columns:repeat(2,minmax(0,1fr));max-width:484px;gap:12px;align-items:start} #titleCovers figure{display:grid;gap:6px;min-width:0;margin:0;overflow:visible} #titleCovers figure>img{display:block;box-sizing:border-box;width:100%;height:auto;aspect-ratio:2/3;object-fit:contain;object-position:center;background:#171717;border:1px solid var(--line);border-radius:6px} #titleCovers figcaption{margin:0;padding:0 3px;line-height:1.35} @media(min-width:741px){#titleCovers{gap:16px}}
+/* Gallery: equal cover thumbnails; original cover files remain untouched. */
+#titleCovers{grid-template-columns:repeat(2,minmax(0,1fr));max-width:484px;gap:12px;align-items:start} #titleCovers figure{display:grid;gap:6px;min-width:0;margin:0;overflow:visible} #titleCovers figure>img{display:block;box-sizing:border-box;width:100%;height:auto;aspect-ratio:1054/1492;object-fit:cover;object-position:center;background:#171717;border:1px solid var(--line);border-radius:6px} #titleCovers figcaption{margin:0;padding:0 3px;line-height:1.35} @media(min-width:741px){#titleCovers{gap:16px}}
+
+/* One continuous cover backdrop from the header through the title actions. */
+#library .title-banner>#titleBackdrop{
+ position:absolute;pointer-events:none;z-index:-1;
+ inset:-56px -1rem -60px;width:calc(100% + 2rem);height:calc(100% + 116px);
+ object-fit:cover;object-position:center 35%;
+ filter:blur(2.5px) brightness(.48);
+ mask-image:linear-gradient(to bottom,#000 0%,#000 22%,rgb(0 0 0 / .78) 45%,rgb(0 0 0 / .32) 70%,transparent 98%);
+}
