@@ -23,6 +23,33 @@ class TestApproved(unittest.TestCase):
         dest=self.go();self.assertEqual(dest,self.go());self.assertFalse((dest/"private-provenance.json").exists());self.assertFalse((dest/"manifest.fixture.json").exists())
         self.assertIn("fetch('manifest.json'",(dest/"app.mjs").read_text())
         self.assertTrue(json.loads((dest/"release.json").read_bytes())["manualDeploymentApprovalRequired"])
+    def test_cover_swap_preserves_progress(self):
+        from PIL import Image
+        first=self.go();old=json.loads((first/"manifest.json").read_bytes());old_version=json.loads((first/"release.json").read_bytes())["releaseId"]
+        cfg=copy.deepcopy(self.t.c);cfg["mode"]="published"
+        cover=self.t.src/cfg["pages"][0]["source"]
+        with Image.open(cover) as im:changed=im.convert("RGB");changed.putpixel((0,0),(0,0,0))
+        changed.save(cover);cfg["pages"][0]["sourceSha256"]=p.sha(cover.read_bytes())
+        second,_=self.t.run_build(cfg);self.media=second
+        self.approval["volumes"][0]["manifestSha256"]=p.sha((second/"manifest.json").read_bytes())
+        newer=self.go();new=json.loads((newer/"manifest.json").read_bytes());new_version=json.loads((newer/"release.json").read_bytes())["releaseId"]
+        self.assertNotEqual(old_version,new_version)
+        self.assertEqual(old["editionId"],new["editionId"])
+        self.assertEqual([v["id"] for v in old["volumes"]],[v["id"] for v in new["volumes"]])
+        self.assertEqual([q["id"] for q in old["volumes"][0]["pages"]],[q["id"] for q in new["volumes"][0]["pages"]])
+        self.assertEqual(old["volumes"][0]["chapters"],new["volumes"][0]["chapters"])
+        self.assertNotEqual(old["volumes"][0]["pages"][0]["variants"][0]["sha256"],new["volumes"][0]["pages"][0]["variants"][0]["sha256"])
+        self.assertEqual(old["volumes"][0]["pages"][1:],new["volumes"][0]["pages"][1:])
+    def test_optional_progress_id_schema(self):
+        self.approval["progressId"]="stable-series-key"
+        self.schema=copy.deepcopy(self.schema);self.schema["properties"].pop("progressId",None)
+        with self.assertRaisesRegex(ValueError,"schema does not support"):self.go()
+        self.schema=copy.deepcopy(self.schema);self.schema["properties"]["progressId"]={"type":"string","pattern":"^[a-z0-9][a-z0-9-]{0,79}$"}
+        dest=self.go();manifest=json.loads((dest/"manifest.json").read_bytes())
+        self.assertEqual(manifest["progressId"],"stable-series-key")
+        self.assertEqual(manifest["editionId"],self.approval["editionId"])
+        self.assertNotIn("releaseId",manifest)
+        self.assertIn("releaseId",json.loads((dest/"release.json").read_bytes()))
     def test_two_volumes(self):
         cfg=copy.deepcopy(self.t.c);cfg["mode"]="published";cfg["editionId"]="synthetic-second";cfg["volume"].update(id="v-2",ordinal=2)
         second,_=self.t.run_build(cfg);raw=(second/"manifest.json").read_bytes()
@@ -32,6 +59,14 @@ class TestApproved(unittest.TestCase):
     def test_manifest_private_path(self):
         self.rewrite(lambda d:d["volumes"][0]["pages"][0].update(alt="/home/private/notes"))
         with self.assertRaisesRegex(ValueError,"possible private"):self.go()
+    def test_new_frontend_adapter(self):
+        source=self.t.r/"code"/"frontend";source.mkdir(parents=True)
+        for f in p.APP_FILES:shutil.copyfile(self.frontend/f,source/f)
+        (source/"app.mjs").write_text("const source=manifestRequest(location.search);")
+        self.frontend=source
+        dest=self.go()
+        self.assertIn("manifestRequest('?edition=published')",(dest/"app.mjs").read_text())
+        self.assertFalse((dest/"manifest.fixture.json").exists())
     def test_zip(self):
         z=self.t.r/"bundle.zip"
         with zipfile.ZipFile(z,"w") as f:

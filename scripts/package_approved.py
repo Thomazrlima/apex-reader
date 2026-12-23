@@ -60,7 +60,11 @@ def prepare(frontend,bundles,approval,schema,out,ack):
     require(not out.is_symlink(),"output symlink forbidden");out=out.resolve()
     require(not any((p/".git").exists() for p in (out,*out.parents)),"output must be outside Git checkout")
     require(not out.is_relative_to(frontend.parent) and not frontend.is_relative_to(out),"output must be isolated")
-    require(set(approval)=={"editionId","volumes"} and ID.fullmatch(approval["editionId"]),"invalid approval record")
+    require(set(approval) in ({"editionId","volumes"},{"editionId","progressId","volumes"}) and ID.fullmatch(approval["editionId"]),"invalid approval record")
+    logical_progress=approval.get("progressId",approval["editionId"])
+    require(isinstance(logical_progress,str) and ID.fullmatch(logical_progress),"invalid stable progress identity")
+    schema_progress="progressId" in schema.get("properties",{})
+    require(schema_progress or logical_progress==approval["editionId"],"schema does not support separate progressId")
     approvals=approval["volumes"];require(len(approvals)==len(bundles) and approvals,"approval/bundle count mismatch")
     require([a["ordinal"] for a in approvals]==list(range(1,len(approvals)+1)),"approval volume order")
     require(len({a["volumeId"] for a in approvals})==len(approvals),"duplicate approval volume")
@@ -93,6 +97,7 @@ def prepare(frontend,bundles,approval,schema,out,ack):
             volumes.append(v)
         finally:b.close()
     d={"schemaVersion":1,"editionId":approval["editionId"],"mode":"published","readingDirection":"rtl","volumes":volumes}
+    if schema_progress:d["progressId"]=logical_progress
     Draft202012Validator(schema).validate(d)
     manifest_bytes=canonical(d)
     require(not SECRET.search(manifest_bytes) and not re.search(rb"(?i)(?:/home/|/workspace/|[a-z]:\\\\users\\\\|file://)", manifest_bytes),"manifest contains possible private path or secret")
@@ -105,8 +110,11 @@ def prepare(frontend,bundles,approval,schema,out,ack):
         if filename=="app.mjs":
             needle=b"fetch('manifest.fixture.json',{cache:'no-store'})"
             target=b"fetch('manifest.json',{cache:'no-store'})"
-            require(blob.count(needle)==1 or blob.count(target)==1,"unsupported frontend manifest entry; review integration")
-            blob=blob.replace(needle,target)
+            route_needle=b"manifestRequest(location.search)"
+            route_target=b"manifestRequest(\'?edition=published\')"
+            if blob.count(needle)==1:blob=blob.replace(needle,target)
+            elif blob.count(route_needle)==1:blob=blob.replace(route_needle,route_target)
+            else:require(blob.count(target)==1 or blob.count(route_target)==1,"unsupported frontend manifest entry; review integration")
         payload[filename]=blob
     payload["_headers"]=HEADERS
     payload["404.html"]=b'<!doctype html><html lang="pt-BR"><meta charset="utf-8"><title>Arquivo ausente</title><h1>Arquivo ausente</h1><a href="./">Voltar</a></html>'
