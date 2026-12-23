@@ -133,3 +133,43 @@ button[title]:hover, .volume li button:hover,#prefs [role=tab]:hover{background:
 @media(max-width:420px){#library{padding-left:16px;padding-right:16px}.title-ident{grid-template-columns:clamp(100px,27vw,115px) minmax(0,1fr)}.chapter-card button{min-height:44px}}
 .title-ident>div{display:flex;flex-direction:column;height:100%;align-self:stretch}
 .title-facts{margin:auto 0 .11rem;color:var(--muted);font-size:clamp(.63rem,2.75vw,.84rem);line-height:1.32}
+
+/* Poppins from Fontsource, Latin static, SIL OFL — served only from this package. */
+@font-face{font-family:Poppins;src:url(fonts/poppins-latin-400.woff2) format("woff2");font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:Poppins;src:url(fonts/poppins-latin-500.woff2) format("woff2");font-weight:500;font-style:normal;font-display:swap}
+@font-face{font-family:Poppins;src:url(fonts/poppins-latin-600.woff2) format("woff2");font-weight:600;font-style:normal;font-display:swap}
+@font-face{font-family:Poppins;src:url(fonts/poppins-latin-700.woff2) format("woff2");font-weight:700;font-style:normal;font-display:swap}
+:root{font-family:Poppins,system-ui,sans-serif}
+#library{--title-accent:#ff6948}
+body[data-theme=dark] #library{--title-surface:#1a1b1b;--title-surface-alpha:#1a1b1bcc;--soft:#2a2a2a;background:var(--title-surface)}
+body[data-theme=dark] #library .title-banner::after{background:linear-gradient(180deg,#1a1b1b28 0%,#1a1b1b66 45%,#1a1b1bcc 79%,var(--title-surface) 100%)}
+#library .title-banner>#titleBackdrop{filter:blur(2.5px) brightness(.48);object-position:center 33%;height:345px;mask-image:linear-gradient(#000 10%,#000 58%,transparent 100%)}
+.title-actions #titleBookmark,#synopsisToggle{color:#fff}
+.title-summary:not(.is-expanded) #synopsis{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden;mask-image:linear-gradient(#000 72%,#0002 100%)}
+.title-summary.is-expanded #synopsis{mask-image:none}
+.chapter-language{position:relative;background:#4b983a;border-radius:1px;width:21px;height:15px}
+.chapter-language::before{content:"";position:absolute;inset:2px 3px;background:#f5d43b;clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%)}
+.chapter-language::after{content:"";position:absolute;width:7px;height:7px;border-radius:50%;background:#244688;left:7px;top:4px}
+@media(max-width:740px){
+ #library .mast{height:56px}
+ .title-ident{grid-template-columns:clamp(100px,26.72vw,110px) minmax(0,1fr);gap:16px;padding-top:11px}
+ #titleCover{aspect-ratio:105/149}
+ .title-ident h1{font-size:25px;font-weight:700;letter-spacing:-.015em;line-height:1.14;margin:1px 0 3px}
+ .title-author{font-size:13px;font-weight:400}
+ .title-tags{gap:4px;margin-top:12px}
+ .title-tags span{font-size:10.5px;font-weight:700;line-height:12px;padding:2px 6px}
+ .title-status{margin:6px 0 14px;line-height:16px;font-size:12px;gap:6px}
+ .title-actions{grid-template-columns:42px 42px minmax(0,1fr);gap:8px}
+ .title-actions button{height:42px;min-height:42px;border-radius:5px;font-size:16px;font-weight:600}
+ .title-summary{margin-top:21px;padding-bottom:0}
+ .title-summary p{line-height:20px;font-size:14px;margin:0}
+ .title-summary:not(.is-expanded) #synopsis{min-height:80px}
+ #titleTabs{margin:38px -16px 0;padding:4px 16px;gap:5px;border-radius:0;overflow-x:auto;scrollbar-width:thin;background:var(--soft)}
+ #titleTabs button{min-height:38px;font-size:16px;font-weight:700;padding:0 10px}
+ #titleTabs [aria-selected=true]{background:#4a4a4a;color:#fff}
+ .title-sort{margin:14px 0 10px}.title-sort button{min-height:30px;height:30px;padding:3px 9px}
+ .title-volume summary{min-height:42px;font-size:14px}.title-volume summary strong{font-size:16px;font-weight:500}
+ .chapter-card{min-height:70px;padding:5px 7px 7px;margin:0 0 8px;border-radius:5px}
+ .chapter-card button{min-height:32px;grid-template-columns:21px 1fr 15px;font-size:13.5px;gap:6px}
+ .chapter-meta{padding-left:27px;font-size:12px;line-height:1.35}
+}

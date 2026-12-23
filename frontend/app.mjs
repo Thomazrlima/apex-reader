@@ -65,9 +65,9 @@ function titleChapterList(){
   for(const {c,n}of titleAscending?selection:[...selection].reverse()){
    const ch=el('article',null,'chapter-card'),firstIndex=sorted.findIndex(x=>x.id===c.firstPageId),lastIndex=sorted.findIndex(x=>x.id===c.lastPageId),readIndex=current?sorted.findIndex(x=>x.id===current.id):-1;
    const started=current?.chapterId===c.id, button=action('open','');button.dataset.volume=v.id;button.dataset.page=started?current.id:c.firstPageId;
-   const badge=el('span','BR','chapter-language');badge.setAttribute('aria-label','Português do Brasil');
+   const badge=el('span',null,'chapter-language');badge.setAttribute('aria-label','Português (Brasil)');badge.setAttribute('role','img');badge.title='Português (Brasil)';
    button.append(badge,el('strong',c.title),el('span','›','chapter-arrow'));
-   ch.append(button);const meta=el('div',null,'chapter-meta');meta.append(el('span',lastIndex-firstIndex+1+' páginas'),el('span',started?'Em leitura':readIndex>lastIndex?'Antes do marcador':'Disponível'));ch.append(meta);cover.append(ch);count++;
+   ch.append(button);const meta=el('div',null,'chapter-meta');meta.append(el('span','▤ '+(lastIndex-firstIndex+1)+' páginas'),el('span',started?'● Em leitura':readIndex>lastIndex?'◷ Antes do marcador':'○ Disponível'));ch.append(meta);cover.append(ch);count++;
   }
   wrap.append(cover);
  }
@@ -176,7 +176,7 @@ case 'title-search':{const n=got('titleSearch');n.hidden=!n.hidden;b.setAttribut
 case 'title-tab':titleTab(b.dataset.tabTarget,b.hasAttribute('role'));break;
 case 'title-sort':titleAscending=!titleAscending;titleChapterList();break;
 case 'bookmark-title':{const active=!titleSelection();writeLocal('apex-reader.title-favorite',active);b.setAttribute('aria-pressed',String(active));break;}
-case 'synopsis':{const n=got('synopsisMore');n.hidden=!n.hidden;b.setAttribute('aria-expanded',String(!n.hidden));b.textContent=n.hidden?'⌄ Ver mais ⌄':'⌃ Mostrar menos ⌃';break;}
+case 'synopsis':{const section=b.closest('.title-summary');const expanded=section.classList.toggle('is-expanded');b.setAttribute('aria-expanded',String(expanded));b.textContent=expanded?'⌃ Mostrar menos ⌃':'⌄ Ver mais ⌄';break;}
 case 'open':{const v=manifest.volumes.find(x=>x.id===b.dataset.volume);if(v)open(v,b.dataset.page);break;}
 case 'menu':R.classList.remove('minimal');menu(!panel.hidden,b);break;
 case 'settings':if(!dialog.open)dialog.showModal();break;
