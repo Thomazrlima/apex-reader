@@ -21,3 +21,6 @@ Mantenha IDs do volume, capítulo e folha estáveis quando trocar capa ou export
 ## Interface de referência
 A organização recupera o painel à direita e o diálogo escuro segmentado das capturas publicadas do MangaDex, com HTML/CSS próprio e marca APEX. O centro da imagem alterna o menu; as laterais avançam/voltam conforme a direção, sem interferir no zoom. O seletor rápido do painel percorre os modos. A disposição mobile é uma adaptação responsiva, não reprodução pixel a pixel verificada do MangaDex atual.
 Para empacotar branding privado sem rastrear nenhum ativo neste repo, configure `src` nos slots `[data-brand-image]`, remova `hidden` desses slots e esconda o `[data-brand-fallback]` irmão. Sem configuração, o APEX textual permanece visível e não dispara nenhuma requisição extra.
+
+### Direção padrão
+A interface começa em esquerda → direita. Preferências antigas herdavam RTL automaticamente, portanto a atualização muda apenas a direção (uma única vez); outras preferências continuam. Pode escolher RTL novamente em **Configurações do leitor → Layout de página**, e essa escolha é lembrada. A direção altera navegação e disposição de pares, nunca a ordem física, conteúdo das folhas ou sequência interna dos quadros.

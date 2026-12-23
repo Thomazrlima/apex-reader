@@ -18,11 +18,14 @@ try{
  for(const [name,cfg] of [['desktop',{viewport:{width:1250,height:910}}],['mobile',{viewport:{width:390,height:844},isMobile:true,deviceScaleFactor:2,hasTouch:true}]]){
   const page=await browser.newPage(cfg);
   page.on('pageerror',e=>errors.push(e.message));
+  await page.addInitScript(()=>{if(!localStorage.getItem('apex-reader.preferences'))localStorage.setItem('apex-reader.preferences',JSON.stringify({dir:'rtl',theme:'cream'}));});
   await page.goto(url);await page.getByRole('button',{name:'▥ Ler'}).waitFor();
+  assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('apex-reader.preferences')).dir),'ltr');
+  assert.equal(await page.locator('body').getAttribute('data-theme'),'cream');
   await page.screenshot({path:'.smoke-output/'+name+'-biblioteca.png'});
   await page.getByRole('button',{name:/Capítulo 1 · Demonstração/}).first().click();
   assert.equal(await page.locator('figure').count(),name==='desktop'?2:1);
-  if(name==='desktop')assert.ok((await page.locator('figure').nth(0).boundingBox()).x>(await page.locator('figure').nth(1).boundingBox()).x,'a primeira página RTL deve ficar à direita');
+  if(name==='desktop')assert.ok((await page.locator('figure').nth(0).boundingBox()).x<(await page.locator('figure').nth(1).boundingBox()).x,'a primeira página LTR deve ficar à esquerda');
   await page.screenshot({path:'.smoke-output/'+name+'-leitura.png'});
   const menuButton=page.getByRole('button',{name:'Abrir menu de leitura',exact:true});
   const rail=page.locator('#panel');

@@ -1,9 +1,12 @@
-import{sortPages,groupsFor,groupAt,pageForGesture,readLocal,writeLocal,validManifest,chapterTarget,volumeTarget,pageFragment,manifestRequest,progressStorageKey,bookmarkFor,resolveBookmark,resolveDeepLink}from './reader-model.mjs';
+import{sortPages,groupsFor,groupAt,pageForGesture,readLocal,writeLocal,validManifest,chapterTarget,volumeTarget,pageFragment,manifestRequest,progressStorageKey,bookmarkFor,resolveBookmark,resolveDeepLink,migrateReaderPreferences,serializeReaderPreferences,stepForSide}from './reader-model.mjs';
 const $=s=>document.querySelector(s), got=id=>document.getElementById(id), el=(tag,text,cl)=>{const n=document.createElement(tag);if(text)n.textContent=text;if(cl)n.className=cl;return n};
 const R=got('reader'), P=got('pages'), S=got('surface'), panel=got('panel'), opts=got('prefs'), mobile=matchMedia('(max-width:740px)');
-const defaults={mode:mobile.matches?'single':'double',dir:'rtl',offset:false,theme:'dark',fit:'screen',zoom:'1',bar:'bottom',pin:true,header:true,motion:false,barStyle:'line',hints:true};
+const defaults={mode:mobile.matches?'single':'double',dir:'ltr',offset:false,theme:'dark',fit:'screen',zoom:'1',bar:'bottom',pin:true,header:true,motion:false,barStyle:'line',hints:true};
 const choices={mode:['single','double','long','wide'],dir:['rtl','ltr'],theme:['dark','light','cream'],fit:['screen','width','height','native'],zoom:['1','1.25','1.5','2'],bar:['bottom','top','left','right','none'],barStyle:['line','segments','hidden']};
-const pref={...defaults};const stored=readLocal('apex-reader.preferences',{})||{};
+const pref={...defaults};const saved=readLocal('apex-reader.preferences',{})||{};
+const stored=migrateReaderPreferences(saved);
+if(stored!==saved)writeLocal('apex-reader.preferences',stored);
+const persistPreference=()=>writeLocal('apex-reader.preferences',serializeReaderPreferences(pref));
 for(const k of Object.keys(defaults)){const v=stored[k];if(choices[k]?.includes(v)||typeof defaults[k]==='boolean'&&typeof v==='boolean')pref[k]=v;}
 let manifest, vol, pages=[],g=[],gid=0,active,observer,routeRecovery=false,menuSource,preloads=[],lastGesture=0,scrollGuard=0;
 const key=()=>progressStorageKey(manifest);
@@ -125,7 +128,7 @@ function position(save=true){
  got('panelCounter').textContent=got('counter').textContent;
  const pr=got('progress');pr.max=pages.length;pr.value=id+1;pr.dir=pref.dir;R.style.setProperty('--segment',100/pages.length+'%');R.style.setProperty('--bar-fill',pages.length>1?(id/(pages.length-1)*100)+'%':'100%');R.dataset.direction=pref.dir;pr.setAttribute('aria-valuetext',label(active)+' — folha '+(id+1)+' de '+pages.length);
  if(got('jump').options.length){got('jump').value=active.id;got('chapter').value=c?.id??'';}
- for(const [id,step]of [['left',pref.dir==='rtl'?1:-1],['right',pref.dir==='rtl'?-1:1]]){const b=got(id);b.dataset.action=step===1?'next':'prev';b.textContent=id==='left'?'‹ '+(step===1?'Próxima':'Anterior'):(step===1?'Próxima':'Anterior')+' ›';b.disabled=step===1?gid>=g.length-1:gid===0;}
+ for(const [id,step]of [['left',stepForSide(pref.dir,'left')],['right',stepForSide(pref.dir,'right')]]){const b=got(id);b.dataset.action=step===1?'next':'prev';b.textContent=id==='left'?'‹ '+(step===1?'Próxima':'Anterior'):(step===1?'Próxima':'Anterior')+' ›';b.disabled=step===1?gid>=g.length-1:gid===0;}
  for(const [name,delta] of [['prev',-1],['next',1]]){
   const ch=chapterTarget(manifest.volumes,vol.id,active.id,delta);
   const v=volumeTarget(manifest.volumes,vol.id,delta);
@@ -181,7 +184,7 @@ case 'open':{const v=manifest.volumes.find(x=>x.id===b.dataset.volume);if(v)open
 case 'menu':R.classList.remove('minimal');menu(!panel.hidden,b);break;
 case 'settings':if(!dialog.open)dialog.showModal();break;
 case 'close-settings':dialog.close();break;
-case 'quick-layout':{const choices=['single','double','long','wide'];pref.mode=choices[(choices.indexOf(pref.mode)+1)%choices.length];writeLocal('apex-reader.preferences',pref);draw();break;}
+case 'quick-layout':{const choices=['single','double','long','wide'];pref.mode=choices[(choices.indexOf(pref.mode)+1)%choices.length];persistPreference();draw();break;}
 case 'prev':move(-1);break;case 'next':move(1);break;
 case 'library':goLibrary();break;
 case 'chapter-prev':stepChapter(-1);break;case 'chapter-next':stepChapter(1);break;
@@ -189,7 +192,7 @@ case 'volume-prev':stepVolume(-1);break;case 'volume-next':stepVolume(1);break;
 case 'copy-page':copyPage();break;
 case 'fullscreen':if(document.fullscreenElement){document.exitFullscreen?.().catch(()=>{});}else if(R.requestFullscreen){R.requestFullscreen().catch(()=>{R.classList.toggle('minimal');});}else R.classList.toggle('minimal');break;
 }});
-opts.addEventListener('change',e=>{const x=e.target;if(!Object.hasOwn(pref,x.name))return;pref[x.name]=x.type==='checkbox'?x.checked:x.value;writeLocal('apex-reader.preferences',pref);draw();});
+opts.addEventListener('change',e=>{const x=e.target;if(!Object.hasOwn(pref,x.name))return;pref[x.name]=x.type==='checkbox'?x.checked:x.value;persistPreference();draw();});
 got('jump').addEventListener('change',e=>jump(e.target.value));
 got('chapter').addEventListener('change',e=>jump(vol.chapters.find(x=>x.id===e.target.value)?.firstPageId??pages[0].id));
 got('progress').addEventListener('input',e=>jump(pages[Number(e.target.value)-1]?.id));
@@ -199,11 +202,11 @@ document.addEventListener('keydown',e=>{if(R.hidden||dialog.open||e.altKey||e.ct
   if(nodes.length){const first=nodes[0],last=nodes.at(-1);if((e.shiftKey&&document.activeElement===first)||(!e.shiftKey&&document.activeElement===last)){e.preventDefault();(e.shiftKey?last:first).focus();}}
   return;
  }
- if(e.key==='Escape'){if(!panel.hidden){menu(true);e.preventDefault();}else if(Number(pref.zoom)>1){pref.zoom='1';writeLocal('apex-reader.preferences',pref);draw();}else R.classList.remove('minimal');return;}
+ if(e.key==='Escape'){if(!panel.hidden){menu(true);e.preventDefault();}else if(Number(pref.zoom)>1){pref.zoom='1';persistPreference();draw();}else R.classList.remove('minimal');return;}
  if(e.target.matches('input,textarea,select,[contenteditable]'))return;
  if(e.key.toLowerCase()==='m'){R.classList.remove('minimal');menu();return;}
  if(e.target.matches('button'))return;
- let k=0;if(e.key==='PageDown')k=1;if(e.key==='PageUp')k=-1;if(e.key==='ArrowLeft')k=pref.dir==='rtl'?1:-1;if(e.key==='ArrowRight')k=pref.dir==='rtl'?-1:1;
+ let k=0;if(e.key==='PageDown')k=1;if(e.key==='PageUp')k=-1;if(e.key==='ArrowLeft')k=stepForSide(pref.dir,'left');if(e.key==='ArrowRight')k=stepForSide(pref.dir,'right');
  if(k){e.preventDefault();move(k);}else if(e.key==='Home'||e.key==='End'){e.preventDefault();jump(e.key==='Home'?pages[0].id:pages.at(-1).id);}
 });
 let pointer=null;
@@ -212,7 +215,7 @@ S.addEventListener('pointercancel',()=>pointer=null);
 S.addEventListener('pointerup',e=>{if(pointer?.id!==e.pointerId)return;if(pref.mode!=='long'&&pref.mode!=='wide'&&Number(pref.zoom)<=1&&(visualViewport?.scale??1)<=1){const k=pageForGesture(pref.dir,e.clientX-pointer.x,e.clientY-pointer.y);if(k){lastGesture=performance.now();move(k);}}pointer=null;});
 S.addEventListener('click',e=>{if(e.target.closest('button')||performance.now()-lastGesture<280||Number(pref.zoom)>1||(visualViewport?.scale??1)>1)return;
  const x=(e.clientX-S.getBoundingClientRect().left)/S.clientWidth;
- if(pref.mode!=='long'&&pref.mode!=='wide'&&(x<.24||x>.76)){const left=x<.24;move(left===(pref.dir==='rtl')?1:-1);}
+ if(pref.mode!=='long'&&pref.mode!=='wide'&&(x<.24||x>.76)){move(stepForSide(pref.dir,x<.24?'left':'right'));}
  else {R.classList.remove('minimal');menu(!panel.hidden,S);}
 });
 mobile.addEventListener('change',controls);

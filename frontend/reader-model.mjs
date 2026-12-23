@@ -77,3 +77,13 @@ export function resolveDeepLink(volume,pageId,chapterHint,bookmark){
  return {page:fallback,invalid:true};
 }
 export const manifestRequest=search=>new URLSearchParams(search).get('edition')==='published'?{path:'manifest.json',mode:'published'}:{path:'manifest.fixture.json',mode:'fixture'};
+
+export const READER_DIR_VERSION=2;
+/** V1 stored the old RTL default even when only theme/zoom changed. */
+export function migrateReaderPreferences(value){
+ const saved=value&&typeof value==='object'&&!Array.isArray(value)?value:{};
+ if(saved.directionVersion===READER_DIR_VERSION)return saved;
+ return {...saved,dir:'ltr',directionVersion:READER_DIR_VERSION};
+}
+export function serializeReaderPreferences(value){return {...value,directionVersion:READER_DIR_VERSION};}
+export function stepForSide(direction,side){return (side==='right')===(direction==='ltr')?1:-1;}

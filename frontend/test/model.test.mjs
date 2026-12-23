@@ -45,3 +45,21 @@ test('old leaf resolves to chapter start and reports recovery, without mutating 
  assert.equal(resolveDeepLink(v,'leaf-08',null,saved).invalid,false);
  assert.equal(resolveBookmark(v,{pageId:'removed',chapterId:'chapter-02'}).id,'leaf-07');
 });
+
+import {migrateReaderPreferences,serializeReaderPreferences,stepForSide} from '../reader-model.mjs';
+test('the LTR default migrates once, preserves other settings and honors subsequent RTL choice',()=>{
+ const legacy={dir:'rtl',theme:'cream',zoom:'1.5'};
+ const once=migrateReaderPreferences(legacy);
+ assert.deepEqual(once,{dir:'ltr',theme:'cream',zoom:'1.5',directionVersion:2});
+ const selected=serializeReaderPreferences({...once,dir:'rtl'});
+ assert.strictEqual(migrateReaderPreferences(selected),selected);
+ assert.equal(migrateReaderPreferences({}).dir,'ltr');
+});
+test('LTR advances to the right and on swipe left without changing page order; RTL remains available',()=>{
+ const pair=groupsFor(p,'double').find(group=>group.length===2);
+ assert.deepEqual(displayOrder(pair,'ltr').map(x=>x.ordinal),[3,4]);
+ assert.deepEqual(displayOrder(pair,'rtl').map(x=>x.ordinal),[4,3]);
+ assert.equal(stepForSide('ltr','right'),1);assert.equal(stepForSide('ltr','left'),-1);
+ assert.equal(stepForSide('rtl','left'),1);assert.equal(stepForSide('rtl','right'),-1);
+ assert.equal(pageForGesture('ltr',-74,9),1);assert.equal(pageForGesture('rtl',74,9),1);
+});
