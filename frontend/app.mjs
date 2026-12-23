@@ -123,7 +123,9 @@ const labels={cover:'Capa',backcover:'Contracapa',frontmatter:'Editorial',spread
 const label=p=>p.displayNumber!==null?'Página '+p.displayNumber:(labels[p.kind]??'Folha '+p.ordinal);
 function jumpMenus(){
  const ch=got('chapter'), jp=got('jump');ch.replaceChildren(new Option('Índice do volume',''));for(const c of vol.chapters)ch.add(new Option(c.title,c.id));
- jp.replaceChildren();for(const p of pages)jp.add(new Option(label(p),p.id));}
+ const earlier=manifest.volumes.filter(v=>v.ordinal<vol.ordinal).reduce((n,v)=>n+v.chapters.length,0);
+ const numbers=new Map(vol.chapters.map((c,i)=>[c.id,earlier+i+1]));
+ jp.replaceChildren();for(const p of pages){const n=numbers.get(p.chapterId);jp.add(new Option(n&&p.displayNumber!==null?'Cap. '+n+' · '+label(p):label(p),p.id));}}
 function position(save=true){
  const c=vol.chapters.find(x=>x.id===active.chapterId);
  const id=pages.indexOf(active), group=g[gid]??[active];
@@ -182,7 +184,7 @@ dialog.addEventListener('click',e=>{const t=e.target.closest('[role=tab]');if(t)
 function goLibrary(){vol=null;active=null;setURL('push');library();got('main').focus();}
 document.addEventListener('click',e=>{const b=e.target.closest('button[data-action]');if(!b||b.disabled||(!manifest&&(b.hasAttribute('data-needs-manifest')||b.dataset.action==='open')))return;switch(b.dataset.action){
 case 'title-menu':{const n=got('titleMenu');n.hidden=!n.hidden;b.setAttribute('aria-expanded',String(!n.hidden));break;}
-case 'title-search':{const n=got('titleSearch');n.hidden=!n.hidden;b.setAttribute('aria-expanded',String(!n.hidden));if(!n.hidden){titleTab('chapters');got('chapterQuery').focus();}break;}
+case 'title-search':{const n=got('titleSearch');n.hidden=!n.hidden;b.setAttribute('aria-expanded',String(!n.hidden));if(!n.hidden){titleTab('chapters');got('chapterQuery').focus();}else{got('chapterQuery').value='';titleChapterList();}break;}
 case 'title-tab':titleTab(b.dataset.tabTarget,b.hasAttribute('role'));break;
 case 'title-sort':titleAscending=!titleAscending;titleChapterList();break;
 case 'bookmark-title':{const active=!titleSelection();writeLocal('apex-reader.title-favorite',active);b.setAttribute('aria-pressed',String(active));break;}
@@ -225,7 +227,15 @@ S.addEventListener('click',e=>{if(e.target.closest('button')||performance.now()-
  if(pref.mode!=='long'&&pref.mode!=='wide'&&(x<.24||x>.76)){move(stepForSide(pref.dir,x<.24?'left':'right'));}
  else {R.classList.remove('minimal');menu(!panel.hidden,S);}
 });
-mobile.addEventListener('change',controls);
+mobile.addEventListener('change',()=>{
+ const prior=document.activeElement;
+ controls();
+ if(mobile.matches&&!R.hidden&&!panel.hidden&&!dialog.open&&!panel.contains(prior)
+    &&(prior===document.body||prior?.closest('[inert]')||document.activeElement===document.body)){
+  if(prior!==document.body)menuSource=prior;
+  panel.querySelector('button:not(:disabled)')?.focus();
+ }
+});
 addEventListener('hashchange',()=>manifest&&route());
 (async()=>{try{const source=manifestRequest(location.search);const res=await fetch(source.path,{cache:'no-store'});if(!res.ok)throw Error('HTTP '+res.status);const data=await res.json();if(!validManifest(data)||data.mode!==source.mode)throw Error('manifesto inválido');manifest=data;for(const button of document.querySelectorAll('[data-needs-manifest]'))button.disabled=false;route();}catch(e){const n=got('notice');n.textContent='Não deu para abrir a estante. '+e.message+'. ';const b=el('button','Tentar novamente');b.onclick=()=>location.reload();n.append(b);}})();
 

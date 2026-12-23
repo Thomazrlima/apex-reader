@@ -222,3 +222,20 @@ button:focus-visible,summary:focus-visible,#titleSearch input:focus-visible{outl
 
 /* Allow native horizontal scrolling only in horizontal-strip mode. */
 #reader:has(#pages.wide) #surface{touch-action:pan-x pan-y pinch-zoom}
+
+/* A 44px hitbox without enlarging the small synopsis badge. */
+.title-icon,.title-sort button,#top [data-action=menu],#restore,#panel header button,#settings header button{width:44px;min-width:44px;min-height:44px}
+#library .mast button,#library .title-actions button,#titleTabs button,.title-volume summary,.chapter-card button,#top button,#nav button{min-height:44px}
+#synopsisToggle{min-height:44px;display:inline-flex;align-items:flex-start;justify-content:center;gap:4px;padding:5px 12px 0;line-height:16px;box-sizing:border-box;isolation:isolate;background:none}
+#synopsisToggle::before{content:"";position:absolute;inset:0 0 auto;height:25px;border-radius:0 0 7px 7px;background:var(--title-accent);z-index:-1;pointer-events:none}
+#synopsisToggle .ui-icon{margin:1px 0 0}
+.title-summary{margin-bottom:0}
+#titleTabs{margin-top:44px}
+#titleTabs button:focus-visible{outline-offset:-2px}
+#titleSearch input:focus-visible,#prefs .segment input:focus-visible+span{outline:2px solid var(--accent);outline-offset:2px}
+@media(max-width:740px){
+ .title-actions{grid-template-columns:44px 44px minmax(0,1fr)}
+ .title-actions button,.title-sort button{height:44px}
+ #titleTabs{margin-top:44px}
+ #top button{width:44px}
+}
