@@ -1,8 +1,8 @@
 import{sortPages,groupsFor,groupAt,pageForGesture,readLocal,writeLocal,validManifest}from './reader-model.mjs';
 const $=s=>document.querySelector(s), got=id=>document.getElementById(id), el=(tag,text,cl)=>{const n=document.createElement(tag);if(text)n.textContent=text;if(cl)n.className=cl;return n};
 const R=got('reader'), P=got('pages'), S=got('surface'), panel=got('panel'), opts=got('prefs'), mobile=matchMedia('(max-width:740px)');
-const defaults={mode:mobile.matches?'single':'double',dir:'rtl',offset:false,theme:'dark',fit:'screen',zoom:'1',bar:'bottom',pin:false,header:true,motion:false};
-const choices={mode:['single','double','long'],dir:['rtl','ltr'],theme:['dark','light','cream'],fit:['screen','width','height','native'],zoom:['1','1.25','1.5','2'],bar:['bottom','top','none']};
+const defaults={mode:mobile.matches?'single':'double',dir:'rtl',offset:false,theme:'dark',fit:'screen',zoom:'1',bar:'bottom',pin:false,header:true,motion:false,barStyle:'line',hints:true};
+const choices={mode:['single','double','long'],dir:['rtl','ltr'],theme:['dark','light','cream'],fit:['screen','width','height','native'],zoom:['1','1.25','1.5','2'],bar:['bottom','top','none'],barStyle:['line','segments']};
 const pref={...defaults};const stored=readLocal('apex-reader.preferences',{})||{};
 for(const k of Object.keys(defaults)){const v=stored[k];if(choices[k]?.includes(v)||typeof defaults[k]==='boolean'&&typeof v==='boolean')pref[k]=v;}
 let manifest, vol, pages=[],g=[],gid=0,active,observer,menuSource,preloads=[],lastGesture=0,scrollGuard=0;
@@ -35,13 +35,19 @@ function route(){
 }
 function controls(){
  R.classList.toggle('no-header',!pref.header);R.classList.toggle('motion',pref.motion&&pref.mode!=='long');R.classList.toggle('zoomed',Number(pref.zoom)>1);
- R.classList.toggle('pinned',!panel.hidden&&pref.pin&&!mobile.matches);R.dataset.bar=pref.bar;
+ R.classList.toggle('pinned',!panel.hidden&&pref.pin&&!mobile.matches);R.dataset.bar=pref.bar;R.dataset.barStyle=pref.barStyle;
+ R.classList.toggle('no-hints',!pref.hints);
+ const modal=!panel.hidden&&(mobile.matches||!pref.pin);
+ got('scrim').hidden=!modal;
+ for(const id of ['surface','top','nav','progressWrap','restore'])got(id).inert=modal;
+ if(modal){panel.setAttribute('role','dialog');panel.setAttribute('aria-modal','true');panel.setAttribute('aria-labelledby','settingsTitle');}
+ else{panel.removeAttribute('role');panel.removeAttribute('aria-modal');panel.removeAttribute('aria-labelledby');}
  got('restore').ariaExpanded=String(!panel.hidden);$('#top [data-action=menu]').ariaExpanded=String(!panel.hidden);
  document.body.dataset.theme=pref.theme;P.dataset.fit=pref.fit;P.style.setProperty('--z',pref.zoom);
  for(const k of Object.keys(pref)){const input=opts.elements[k];if(input.type==='checkbox')input.checked=pref[k];else input.value=pref[k];}
 }
 function menu(mode=!panel.hidden,source){
- const was=panel.hidden;if(!mode)menuSource=source||document.activeElement;panel.hidden=mode;controls();
+ const was=panel.hidden;if(was&&!mode)menuSource=source||document.activeElement;panel.hidden=mode;controls();
  if(was&&!panel.hidden)panel.querySelector('button')?.focus();else if(!was&&panel.hidden)(menuSource?.getClientRects().length?menuSource:S)?.focus();
 }
 function figure(page,lazy=false){
@@ -63,7 +69,7 @@ function position(save=true){
  got('title').textContent=c?.title??label(active);
  got('context').textContent=vol.title;
  got('counter').textContent=(group.length===2?(pages.indexOf(group[0])+1)+'–'+(pages.indexOf(group[1])+1):id+1)+' / '+pages.length;
- const pr=got('progress');pr.max=pages.length;pr.value=id+1;pr.dir=pref.dir;pr.setAttribute('aria-valuetext',label(active)+' — folha '+(id+1)+' de '+pages.length);
+ const pr=got('progress');pr.max=pages.length;pr.value=id+1;pr.dir=pref.dir;R.style.setProperty('--segment',100/pages.length+'%');R.style.setProperty('--bar-fill',pages.length>1?(id/(pages.length-1)*100)+'%':'100%');R.dataset.direction=pref.dir;pr.setAttribute('aria-valuetext',label(active)+' — folha '+(id+1)+' de '+pages.length);
  if(got('jump').options.length){got('jump').value=active.id;got('chapter').value=c?.id??'';}
  for(const [id,step]of [['left',pref.dir==='rtl'?1:-1],['right',pref.dir==='rtl'?-1:1]]){const b=got(id);b.dataset.action=step===1?'next':'prev';b.textContent=id==='left'?'‹ '+(step===1?'Próxima':'Anterior'):(step===1?'Próxima':'Anterior')+' ›';b.disabled=step===1?gid>=g.length-1:gid===0;}
  if(save){writeLocal(key(),{...progress(),[vol.id]:active.id});setURL();}
@@ -93,9 +99,15 @@ got('jump').addEventListener('change',e=>jump(e.target.value));
 got('chapter').addEventListener('change',e=>jump(vol.chapters.find(x=>x.id===e.target.value)?.firstPageId??pages[0].id));
 got('progress').addEventListener('input',e=>jump(pages[Number(e.target.value)-1]?.id));
 document.addEventListener('keydown',e=>{if(R.hidden||e.altKey||e.ctrlKey||e.metaKey)return;
+ if(e.key==='Tab'&&panel.getAttribute('aria-modal')==='true'){
+  const nodes=[...panel.querySelectorAll('button,select,input')].filter(n=>!n.disabled&&n.getClientRects().length);
+  if(nodes.length){const first=nodes[0],last=nodes.at(-1);if((e.shiftKey&&document.activeElement===first)||(!e.shiftKey&&document.activeElement===last)){e.preventDefault();(e.shiftKey?last:first).focus();}}
+  return;
+ }
  if(e.key==='Escape'){if(!panel.hidden){menu(true);e.preventDefault();}else if(Number(pref.zoom)>1){pref.zoom='1';writeLocal('apex-reader.preferences',pref);draw();}else R.classList.remove('minimal');return;}
- if(e.target.matches('input,textarea,select,button,[contenteditable]'))return;
+ if(e.target.matches('input,textarea,select,[contenteditable]'))return;
  if(e.key.toLowerCase()==='m'){R.classList.remove('minimal');menu();return;}
+ if(e.target.matches('button'))return;
  let k=0;if(e.key==='PageDown')k=1;if(e.key==='PageUp')k=-1;if(e.key==='ArrowLeft')k=pref.dir==='rtl'?1:-1;if(e.key==='ArrowRight')k=pref.dir==='rtl'?-1:1;
  if(k){e.preventDefault();move(k);}else if(e.key==='Home'||e.key==='End'){e.preventDefault();jump(e.key==='Home'?pages[0].id:pages.at(-1).id);}
 });
@@ -111,3 +123,4 @@ S.addEventListener('click',e=>{if(e.target.closest('button')||performance.now()-
 mobile.addEventListener('change',controls);
 addEventListener('hashchange',()=>manifest&&route());
 (async()=>{try{const res=await fetch('manifest.fixture.json',{cache:'no-store'});if(!res.ok)throw Error('HTTP '+res.status);manifest=await res.json();if(!validManifest(manifest))throw Error('manifesto inválido');route();}catch(e){const n=got('notice');n.textContent='Não deu para abrir a estante. '+e.message+'. ';const b=el('button','Tentar novamente');b.onclick=()=>location.reload();n.append(b);}})();
+

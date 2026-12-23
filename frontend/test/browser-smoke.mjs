@@ -1,0 +1,49 @@
+import { createRequire } from 'node:module';
+import { spawn } from 'node:child_process';
+import { mkdir } from 'node:fs/promises';
+import assert from 'node:assert/strict';
+const { chromium }=createRequire(import.meta.url)('playwright');
+const port=Number(process.env.APEX_TEST_PORT||18777);
+const url='http://127.0.0.1:'+port+'/';
+const server=spawn('python3',['-m','http.server',String(port),'--bind','127.0.0.1'],{stdio:'ignore',cwd:new URL('../',import.meta.url)});
+let browser;
+try{
+ let reached=false;
+ for(let i=0;i<30;i++){try{if((await fetch(url)).ok){reached=true;break;}}catch{}await new Promise(r=>setTimeout(r,120));}
+ assert.ok(reached,'servidor local não abriu');
+ await mkdir('.smoke-output',{recursive:true});
+ const executablePath=process.env.APEX_CHROMIUM_PATH;
+ browser=await chromium.launch({headless:true,...(executablePath?{executablePath}:{})});
+ const errors=[];
+ for(const [name,cfg] of [['desktop',{viewport:{width:1250,height:910}}],['mobile',{viewport:{width:390,height:844},isMobile:true,deviceScaleFactor:2,hasTouch:true}]]){
+  const page=await browser.newPage(cfg);
+  page.on('pageerror',e=>errors.push(e.message));
+  await page.goto(url);await page.getByRole('button',{name:'Começar leitura'}).waitFor();
+  await page.screenshot({path:'.smoke-output/'+name+'-biblioteca.png'});
+  await page.getByRole('button',{name:'Capítulo 1 · Demonstração'}).click();
+  assert.equal(await page.locator('figure').count(),name==='desktop'?2:1);
+  if(name==='desktop')assert.ok((await page.locator('figure').nth(0).boundingBox()).x>(await page.locator('figure').nth(1).boundingBox()).x,'a primeira página RTL deve ficar à direita');
+  await page.screenshot({path:'.smoke-output/'+name+'-leitura.png'});
+  const settings=page.getByRole('button',{name:'Ajustes',exact:true});
+  await settings.click();
+  const dialog=page.getByRole('dialog',{name:'Ajustes de leitura'});await dialog.waitFor();
+  const close=dialog.getByRole('button',{name:'Fechar ajustes'});
+  assert.ok(await close.evaluate(n=>n===document.activeElement));
+  await page.keyboard.press('Shift+Tab');
+  assert.equal(await page.evaluate(()=>document.activeElement.textContent),'Biblioteca');
+  await page.keyboard.press('Escape');
+  assert.ok(await settings.evaluate(n=>n===document.activeElement));
+  await settings.click();await dialog.getByLabel('Tema').selectOption('cream');await dialog.getByLabel('Estilo da barra').selectOption('segments');
+  await page.screenshot({path:'.smoke-output/'+name+'-ajustes.png'});
+  await dialog.getByLabel('Modo').selectOption('long');
+  assert.equal(await page.locator('figure').count(),10);
+  await dialog.getByLabel('Página',{exact:true}).selectOption('leaf-07');
+  assert.match(page.url(),/leaf-07$/);
+  await page.reload();
+  assert.match(page.url(),/leaf-07$/);
+  assert.equal(await page.locator('body').getAttribute('data-theme'),'cream');
+  await page.close();
+ }
+ assert.deepEqual(errors,[]);
+ console.log('Smoke visual executado: desktop, celular, RTL, foco, menu, tema, página e recarga.');
+}finally{await browser?.close();server.kill();}
