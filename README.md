@@ -1,8 +1,8 @@
 # APEX Reader
 
-Leitor web de mangá pensado para celular e desktop: navegação por volume e capítulo, leitura da direita para a esquerda e páginas visualmente fiéis à edição publicada.
+Leitor web de mangá pensado para celular e desktop: navegação por capítulo, leitura simples ou dupla, direção configurável, modo contínuo, tela cheia e páginas visualmente fiéis à edição publicada.
 
-> **Estado desta branch:** protótipo local de código com dados sintéticos. Não há edição real publicada, website ativo, deploy configurado ou autorização de release.
+> **[Leia APEX online](https://apex-reader-demo-thomaz.admirablepeacock64.chatgpt.site)** — site público, com o Volume 1 completo e o Volume 2 em andamento. As edições aprovadas são publicadas separadamente do conteúdo de produção privado.
 
 ## Documentação da fundação
 
@@ -19,11 +19,11 @@ Leitor web de mangá pensado para celular e desktop: navegação por volume e ca
 - [Contrato do manifesto](assets/schema/manifest.schema.json) e [exemplo fictício](assets/examples/manifest.fixture.json)
 - [Contribuição e proteção de conteúdo](CONTRIBUTING.md)
 
-A implementação e qualquer publicação de conteúdo dependem de autorização separada. A escolha de hospedagem permanece aberta.
+O código do leitor é público; o repositório editorial permanece privado. A versão pública utiliza o host atual do APEX Reader. O catálogo aprovado controla as atualizações, sem publicar provas ou rascunhos.
 
 ## Restrições inegociáveis
 **Requisitos obrigatórios (decisão de 22/12/2026):** R$ 0 de custo de hospedagem e distribuição; no máximo **50 MB decimais (50.000.000 bytes) de imagens públicas por volume**, somando capa, páginas narrativas, editoriais, contracapa, thumbnails e quaisquer variantes/fallbacks. Originais privados intactos. Não ativar billing, recarga automática, domínio pago, R2 ou serviço pago. Se a oferta gratuita mudar, atingir cotas ou exigir pagamento, parar e propor alternativa gratuita antes de qualquer mudança. Não há garantia de gratuidade eterna.
-Cloudflare Pages estático gratuito (site e mídia na mesma origem) é a recomendação; GitHub Pages gratuito é alternativa. A seleção de mídia por página deve equilibrar nitidez e orçamento sem publicar variantes pesadas redundantes.
+A distribuição atual usa o site público APEX Reader hospedado pelo serviço Sites. Cloudflare Pages estático gratuito e GitHub Pages gratuito foram avaliados como alternativas. A seleção de mídia por página deve equilibrar nitidez e orçamento sem publicar variantes pesadas redundantes.
 
 ## Executar localmente (protótipo)
 
@@ -38,7 +38,7 @@ python3 -m http.server 8080 --bind 127.0.0.1
 
 Abra http://127.0.0.1:8080/ no próprio computador. Não exponha a porta a terceiros. O gerador cria apenas desenhos e textos sintéticos. As imagens geradas e manifesto de demonstração local não precisam ser versionados.
 
-Veja [pipeline de preparo local](pipeline/README.md) para teste de imagens sintéticas e relatórios, e [checklist de privacidade](docs/local-release-checklist.md) antes de qualquer commit ou possível release. A documentação da fundação permanece em outro PR; esta branch é derivada daquela para revisão incremental, sem merge automático.
+Veja [pipeline de preparo local](pipeline/README.md) para teste de imagens sintéticas e relatórios, e [checklist de privacidade](docs/local-release-checklist.md) antes de qualquer commit ou possível release. A documentação da fundação está integrada na main; as alterações passam por validação antes da publicação.
 
 ### Validação local
 
