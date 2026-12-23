@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Fail-closed scan of Git index paths, blob kinds and common credential patterns."""
 from pathlib import Path
+import hashlib
 import re
 import subprocess
 import sys
@@ -25,7 +26,7 @@ def check(root):
             errors.append(f"Non-regular or unresolved index entry: {item}");continue
         if p.suffix.lower() in FORBIDDEN_SUFFIX or parts&FORBIDDEN_PART or (name.startswith(".env") and name!=".env.example"):
             errors.append(f"Forbidden tracked path: {item}")
-        if p.suffix.lower()==".svg" and "fixtures" not in parts:
+        if p.suffix.lower()==".svg" and "fixtures" not in parts and item not in ("frontend/flag-es-latam-v2.svg","frontend/flag-en-international.svg"):
             errors.append(f"SVG outside synthetic fixture directory: {item}")
         if PRIVATE_JSON.fullmatch(name) or name.startswith(("credentials-","secret-")):
             errors.append(f"Sensitive tracked path: {item}")
@@ -36,6 +37,8 @@ def check(root):
             errors.append(f"Large staged blob: {item}");continue
         blob=git(root,"cat-file","blob",oid)
         if item.startswith("frontend/fonts/") and valid_font(item.removeprefix("frontend/"),blob):continue
+        if item=="frontend/flag-es-latam-v2.svg" and hashlib.sha256(blob).hexdigest()!="7a0069ae396f3d3a2693903d6c40be1b5826cc6110f0b608ba007b05e1315fd8":errors.append("Unapproved locale flag")
+        if item=="frontend/flag-en-international.svg" and hashlib.sha256(blob).hexdigest()!="1794f68561c763e7f3b7ebd7a2ab985961afb2cc76097f6e6b212ce60e1f3822":errors.append("Unapproved international English flag")
         if blob.startswith(BINARY) or b"\x00" in blob:
             errors.append(f"Binary staged content: {item}");continue
         try:blob.decode("utf-8")
