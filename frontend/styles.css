@@ -209,3 +209,6 @@ button:focus-visible,summary:focus-visible,#titleSearch input:focus-visible{outl
  .title-summary p{max-width:82ch}
  .title-summary:not(.is-expanded) #synopsis{mask-image:none}
 }
+
+/* Gallery: equal cover frames, no cropping or distortion. */
+#titleCovers{grid-template-columns:repeat(2,minmax(0,1fr));max-width:484px;gap:12px;align-items:start} #titleCovers figure{display:grid;gap:6px;min-width:0;margin:0;overflow:visible} #titleCovers figure>img{display:block;box-sizing:border-box;width:100%;height:auto;aspect-ratio:2/3;object-fit:contain;object-position:center;background:#171717;border:1px solid var(--line);border-radius:6px} #titleCovers figcaption{margin:0;padding:0 3px;line-height:1.35} @media(min-width:741px){#titleCovers{gap:16px}}
