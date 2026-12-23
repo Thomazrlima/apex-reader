@@ -27,3 +27,21 @@ test('stable bookmarks and explicit local published mode',()=>{
  assert.deepEqual(manifestRequest('?edition=published'),{path:'manifest.json',mode:'published'});
  assert.deepEqual(manifestRequest('?edition=../secret'),{path:'manifest.fixture.json',mode:'fixture'});
 });
+
+import {bookmarkFor,progressStorageKey,resolveBookmark,resolveDeepLink} from '../reader-model.mjs';
+test('changing release or edition storage label keeps declared stable reading identity',()=>{
+ assert.equal(progressStorageKey({...m,editionId:'package-a',progressId:'apex-stable',releaseId:'fix-a'}),progressStorageKey({...m,editionId:'package-b',progressId:'apex-stable',releaseId:'fix-b'}));
+ assert.equal(progressStorageKey({...m,releaseId:'another'}),progressStorageKey(m));
+ assert.equal(resolveBookmark(m.volumes[0],'leaf-04').id,'leaf-04');
+ assert.equal(pageFragment('volume-demo','leaf-04','chapter-01'),'#volume-demo/leaf-04/chapter-01');
+});
+test('old leaf resolves to chapter start and reports recovery, without mutating bookmark',()=>{
+ const v=m.volumes[0], saved=Object.freeze(bookmarkFor(v.pages.find(p=>p.id==='leaf-08')));
+ const result=resolveDeepLink(v,'leaf-gone','chapter-01',saved);
+ assert.deepEqual([result.page.id,result.invalid],['leaf-03',true]);
+ assert.equal(saved.pageId,'leaf-08');
+ assert.equal(resolveDeepLink(v,'leaf-gone',null,saved).page.id,'leaf-08');
+ assert.equal(resolveDeepLink(v,'leaf-gone',null,null).page.id,'leaf-03');
+ assert.equal(resolveDeepLink(v,'leaf-08',null,saved).invalid,false);
+ assert.equal(resolveBookmark(v,{pageId:'removed',chapterId:'chapter-02'}).id,'leaf-07');
+});

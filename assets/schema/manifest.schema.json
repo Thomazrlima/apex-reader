@@ -18,6 +18,16 @@
       "type": "string",
       "pattern": "^[a-z0-9][a-z0-9-]{0,79}$"
     },
+    "progressId": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]{0,79}$",
+      "description": "Chave de continuidade estável, opcional. Sem ela, editionId deve ser estável entre revisões."
+    },
+    "releaseId": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]{0,79}$",
+      "description": "Identifica esta revisão de arquivos. Não participa da chave de progresso."
+    },
     "mode": {
       "enum": [
         "fixture",
@@ -259,3 +269,4 @@
     }
   }
 }
+

@@ -26,7 +26,7 @@ for i,(kind,chapter,num) in enumerate([('cover',None,None),('frontmatter',None,N
  if chapter:q['chapterId']=chapter
  p.append(q)
 ch=[dict(id='chapter-01',title='Capítulo 1 · Demonstração',firstPageId='leaf-03',lastPageId='leaf-06'),dict(id='chapter-02',title='Capítulo 2 · Demonstração',firstPageId='leaf-07',lastPageId='leaf-09')]
-m=dict(schemaVersion=1,editionId='reader-demo-v1',mode='fixture',readingDirection='rtl',volumes=[dict(id='volume-demo',title='Volume de demonstração',ordinal=1,pages=p,chapters=ch,assetBudgetBytes=50_000_000,assetBytesTotal=sum(x['variants'][0]['bytes']for x in p))])
+m=dict(schemaVersion=1,editionId='reader-demo-v1',progressId='reader-demo',releaseId='demo-nav-recovery',mode='fixture',readingDirection='rtl',volumes=[dict(id='volume-demo',title='Volume de demonstração',ordinal=1,pages=p,chapters=ch,assetBudgetBytes=50_000_000,assetBytesTotal=sum(x['variants'][0]['bytes']for x in p))])
 # A second volume reuses known synthetic bytes. IDs are scoped per volume.
 m['volumes'].append(dict(m['volumes'][0],id='volume-demo-02',title='Volume de demonstração 2',ordinal=2))
 (root/'manifest.fixture.json').write_text(json.dumps(m,ensure_ascii=False,indent=2)+'\n')

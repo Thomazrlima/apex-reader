@@ -19,7 +19,7 @@ const str=s=>typeof s==='string'&&s.length>0;
 const formatBySuffix={png:'png',jpg:'jpeg',webp:'webp',avif:'avif'};
 const kinds=['cover','frontmatter','story','spread','backcover'];
 export function validManifest(m){
- if(m?.schemaVersion!==1||!slug(m.editionId)||m.readingDirection!=='rtl'||!['fixture','published'].includes(m.mode)||!Array.isArray(m.volumes)||!m.volumes.length)return false;
+ if(m?.schemaVersion!==1||!slug(m.editionId)||(m.progressId!==undefined&&!slug(m.progressId))||(m.releaseId!==undefined&&!slug(m.releaseId))||m.readingDirection!=='rtl'||!['fixture','published'].includes(m.mode)||!Array.isArray(m.volumes)||!m.volumes.length)return false;
  if(m.volumes.some(v=>!v)||!unique(m.volumes,v=>v.id)||!unique(m.volumes,v=>v.ordinal))return false;
  return m.volumes.every(v=>{
   if(!slug(v.id)||!str(v.title)||v.title.length>120||!pos(v.ordinal)||!Array.isArray(v.chapters)||!Array.isArray(v.pages)||!v.pages.length||v.assetBudgetBytes!==50000000||!pos(v.assetBytesTotal)||v.assetBytesTotal>v.assetBudgetBytes)return false;
@@ -58,5 +58,22 @@ export function volumeTarget(volumes,volumeId,delta){
  const sorted=[...volumes].sort((a,b)=>a.ordinal-b.ordinal), i=sorted.findIndex(x=>x.id===volumeId);
  return i<0?null:(sorted[i+delta]??null);
 }
-export const pageFragment=(volumeId,pageId)=>'#'+encodeURIComponent(volumeId)+'/'+encodeURIComponent(pageId);
+export const pageFragment=(volumeId,pageId,chapterId)=>'#'+[volumeId,pageId,...(chapterId?[chapterId]:[])].map(encodeURIComponent).join('/');
+export const progressStorageKey=m=>'apex-reader.progress.'+(m.progressId??m.editionId);
+export const bookmarkFor=p=>({pageId:p.id,chapterId:p.chapterId??null});
+export function resolveBookmark(volume,value){
+ const b=typeof value==='string'?{pageId:value}:value;
+ if(!b)return null;
+ return volume.pages.find(p=>p.id===b.pageId)
+  ??volume.pages.find(p=>p.id===volume.chapters.find(c=>c.id===b.chapterId)?.firstPageId)
+  ??null;
+}
+export function resolveDeepLink(volume,pageId,chapterHint,bookmark){
+ const page=volume.pages.find(p=>p.id===pageId);
+ if(page)return {page,invalid:false};
+ const oldChapter=typeof bookmark==='object'&&bookmark?.pageId===pageId?bookmark.chapterId:null;
+ const firstFor=id=>volume.pages.find(p=>p.id===volume.chapters.find(c=>c.id===id)?.firstPageId);
+ const fallback=firstFor(chapterHint)||firstFor(oldChapter)||resolveBookmark(volume,bookmark)||sortPages(volume.pages).find(p=>p.kind==='story'||p.kind==='spread')||sortPages(volume.pages)[0];
+ return {page:fallback,invalid:true};
+}
 export const manifestRequest=search=>new URLSearchParams(search).get('edition')==='published'?{path:'manifest.json',mode:'published'}:{path:'manifest.fixture.json',mode:'fixture'};

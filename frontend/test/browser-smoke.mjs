@@ -38,12 +38,21 @@ try{
   await dialog.getByLabel('Modo').selectOption('long');
   assert.equal(await page.locator('figure').count(),10);
   await dialog.getByLabel('Página',{exact:true}).selectOption('leaf-07');
-  assert.match(page.url(),/leaf-07$/);
+  assert.match(page.url(),/leaf-07\/chapter-02$/);
   await page.reload();
-  assert.match(page.url(),/leaf-07$/);
+  assert.match(page.url(),/leaf-07\/chapter-02$/);
   assert.equal(await page.locator('body').getAttribute('data-theme'),'cream');
+  // Opening an old, removed leaf must neither overwrite good progress nor silently open the cover.
+  await page.goto(url+'#volume-demo/leaf-removed/chapter-01');
+  await page.locator('#recovery').waitFor();
+  assert.equal(await page.locator('#jump').inputValue(),'leaf-03');
+  await page.goto(url);
+  await page.getByRole('button',{name:/Continuar · Página 1/}).first().click();
+  assert.match(page.url(),/leaf-07\/chapter-02$/);
+  assert.equal(await page.locator('#jump').inputValue(),'leaf-07');
   await page.close();
  }
  assert.deepEqual(errors,[]);
  console.log('Smoke visual executado: desktop, celular, RTL, foco, menu, tema, página e recarga.');
 }finally{await browser?.close();server.kill();}
+
