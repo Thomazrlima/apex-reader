@@ -239,3 +239,19 @@ button:focus-visible,summary:focus-visible,#titleSearch input:focus-visible{outl
  #titleTabs{margin-top:44px}
  #top button{width:44px}
 }
+
+/* Opt-in motion, never part of loading or focus management. */
+@media(prefers-reduced-motion:no-preference){
+ body.ui-motion button:not(:disabled){transition:background-color 130ms ease,border-color 130ms ease,color 130ms ease}
+ body.ui-motion button:not(:disabled):active .ui-icon{transform:scale(.94)}
+ body.ui-motion #panel:not([hidden]){animation:ui-drawer-in 150ms ease-out}
+ body.ui-motion #settings[open]{animation:ui-panel-in 150ms ease-out}
+ body.ui-motion #scrim:not([hidden]){animation:ui-reveal 150ms ease-out}
+ body.ui-motion :is(#titleMenu,#titleSearch,[role=tabpanel]):not([hidden]){animation:ui-reveal 140ms ease-out}
+ body.ui-motion .title-summary.is-expanded #synopsis{animation:ui-reveal 150ms ease-out}
+ #reader.motion figure{animation:page-reveal 140ms ease-out}
+}
+@keyframes ui-drawer-in{from{opacity:.80;transform:translateX(6px)}to{opacity:1;transform:none}}
+@keyframes ui-panel-in{from{opacity:.88;transform:translateY(3px)}to{opacity:1;transform:none}}
+@keyframes ui-reveal{from{opacity:.84}to{opacity:1}}
+@keyframes page-reveal{from{opacity:.96}to{opacity:1}}

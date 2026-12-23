@@ -14,6 +14,7 @@ const stored=migrateReaderPreferences(saved);
 if(stored!==saved)writeLocal('apex-reader.preferences',stored);
 const persistPreference=()=>writeLocal('apex-reader.preferences',serializeReaderPreferences(pref));
 for(const k of Object.keys(defaults)){const v=stored[k];if(choices[k]?.includes(v)||typeof defaults[k]==='boolean'&&typeof v==='boolean')pref[k]=v;}
+document.body.classList.toggle('ui-motion',pref.motion);
 let manifest, vol, pages=[],g=[],gid=0,active,observer,routeRecovery=false,menuSource,preloads=[],lastGesture=0,scrollGuard=0,scrollSyncTimer=0,drawVersion=0;
 const key=()=>progressStorageKey(manifest);
 const progress=()=>{
@@ -94,7 +95,8 @@ function route(){
  if(v){const target=resolveDeepLink(v,id,hint,progress()[v.id]);open(v,target.page.id,'replace',target.invalid);}else{library();if(location.hash){got('notice').textContent='Este link não corresponde a um volume desta edição. Escolha um capítulo para continuar.';history.replaceState(null,'',location.pathname+location.search);}}
 }
 function controls(){
- R.classList.toggle('no-header',!pref.header);R.classList.toggle('motion',pref.motion&&pref.mode!=='long');R.classList.toggle('zoomed',Number(pref.zoom)>1);
+ document.body.classList.toggle('ui-motion',pref.motion);
+ R.classList.toggle('no-header',!pref.header);R.classList.toggle('motion',pref.motion&&!['long','wide'].includes(pref.mode));R.classList.toggle('zoomed',Number(pref.zoom)>1);
  R.classList.toggle('pinned',!panel.hidden&&pref.pin&&!mobile.matches);R.dataset.bar=pref.bar;R.dataset.barStyle=pref.barStyle;
  R.classList.toggle('no-hints',!pref.hints);
  const modal=!panel.hidden&&mobile.matches;
