@@ -1,7 +1,7 @@
 <div align="center">
 
   <a href="https://apex-reader-demo-thomaz.admirablepeacock64.chatgpt.site">
-    <img src="https://apex-reader-demo-thomaz.admirablepeacock64.chatgpt.site/apex-brand.svg" alt="APEX" width="360">
+    <img src="https://apex-reader-demo-thomaz.admirablepeacock64.chatgpt.site/apex-brand.svg" alt="APEX" width="400">
   </a>
 
   <br>
@@ -10,60 +10,137 @@
 
   <br><br>
 
-  **[Leia APEX ↗](https://apex-reader-demo-thomaz.admirablepeacock64.chatgpt.site)**
+  **[COMECE A LER APEX](https://apex-reader-demo-thomaz.admirablepeacock64.chatgpt.site)**
 
-  Volume 1 completo · Volume 2 em andamento
+  Mangá brasileiro independente de **Thomaz Lima**.
 
-  <sub>Celular e desktop &nbsp; · &nbsp; Leitura japonesa &nbsp; · &nbsp; Tela cheia</sub>
+  Recife, 2004 &nbsp;·&nbsp; Automobilismo &nbsp;·&nbsp; Esporte &nbsp;·&nbsp; Drama
+
+  <sub>Volume 1 completo &nbsp; · &nbsp; Volume 2 em andamento &nbsp; · &nbsp; Português (Brasil)</sub>
 
 </div>
 
 ---
 
-Leitor web do mangá APEX: navegação por capítulos, leitura simples ou dupla, direção configurável, modo contínuo e fidelidade à edição publicada.
+## A história
 
-## Bastidores do leitor
+Francisco Serra tem doze anos e passa os sábados no kartódromo onde o pai trabalha. Enquanto os outros garotos treinam, ele ajuda a varrer os boxes. Um kart antigo, o 53, lhe dá a primeira chance de entrar na pista.
 
-- [Produto, escopo e critérios de aceite](docs/product.md)
-- [Arquitetura proposta](docs/architecture.md)
-- [Experiência de leitura e acessibilidade](docs/ui-reader.md)
-- [Pipeline de imagens e publicação autorizada](docs/media-pipeline.md)
-- [Desempenho, cache e qualidade](docs/performance.md)
-- [Plano de testes e CI](docs/testing-ci.md)
-- [ADR de hospedagem estática/CDN](docs/adr/0001-hosting.md)
-- [Comparação de hospedagens gratuitas e projeção de tráfego](docs/hosting-comparison.md)
-- [Privacidade, ameaças e release manual](docs/privacy-release.md)
-- [Backlog e ordem de implementação](docs/roadmap.md)
-- [Contrato do manifesto](assets/schema/manifest.schema.json) e [exemplo fictício](assets/examples/manifest.fixture.json)
-- [Contribuição e proteção de conteúdo](CONTRIBUTING.md)
+Entre a escola, a família e o custo de uma volta, aprender a correr significa muito mais do que baixar o cronômetro.
 
-O código do leitor é público; o repositório editorial permanece privado. A versão pública utiliza o host atual do APEX Reader. O catálogo aprovado controla as atualizações, sem publicar provas ou rascunhos.
+**APEX** é uma história sobre o automobilismo de fim de semana e as pessoas que tornam uma corrida possível.
 
-## Compromissos do projeto
-**Requisitos obrigatórios (decisão de 22/12/2026):** R$ 0 de custo de hospedagem e distribuição; no máximo **50 MB decimais (50.000.000 bytes) de imagens públicas por volume**, somando capa, páginas narrativas, editoriais, contracapa, thumbnails e quaisquer variantes/fallbacks. Originais privados intactos. Não ativar billing, recarga automática, domínio pago, R2 ou serviço pago. Se a oferta gratuita mudar, atingir cotas ou exigir pagamento, parar e propor alternativa gratuita antes de qualquer mudança. Não há garantia de gratuidade eterna.
-A distribuição atual usa o site público APEX Reader hospedado pelo serviço Sites. Cloudflare Pages estático gratuito e GitHub Pages gratuito foram avaliados como alternativas. A seleção de mídia por página deve equilibrar nitidez e orçamento sem publicar variantes pesadas redundantes.
+## Uma leitura feita para o mangá
+
+O APEX Reader é o leitor digital oficial da obra. Sua interface prioriza a página, preservando a proporção da arte e deixando a navegação em segundo plano.
+
+| Leitura | Experiência |
+| :--- | :--- |
+| **Capítulos** | Estante, busca e progressão por capítulo, incluindo capas e folhas editoriais nos pontos correspondentes. |
+| **Layout** | Página única, página dupla, faixa vertical ou horizontal; direção configurável. |
+| **Celular** | Leitura contínua em tela cheia, zoom e controles compactos. |
+| **Desktop** | Navegação por teclado, ajustes de imagem e painel lateral. |
+| **Preferências** | Temas, animações opcionais e retomada de leitura no próprio navegador. |
+| **Compartilhamento** | Link da obra ou da página atual, preservando a localização de leitura. |
+
+Não é necessário criar conta para ler. O progresso, a marcação de obra salva e as preferências são armazenados localmente no navegador. A edição em português do Brasil está disponível no [leitor oficial](https://apex-reader-demo-thomaz.admirablepeacock64.chatgpt.site).
+
+> A direção de leitura é configurável; não é necessário espelhar a arte. As páginas preservam a ordem narrativa da edição.
+
+### Atalhos de leitura
+
+| Tecla | Ação |
+| :--- | :--- |
+| `←` / `→` | Navegar conforme a direção selecionada |
+| `Page Up` / `Page Down` | Página anterior / próxima |
+| `Home` / `End` | Início / fim do capítulo |
+| `M` | Abrir ou fechar ajustes |
+| `Esc` | Fechar painel, ajustes ou ampliação |
+
+## Projeto técnico
+
+O leitor usa HTML, CSS e JavaScript nativos. A organização das páginas é definida por um manifesto; o pipeline local em Python prepara arquivos WebP e verifica dimensões, identidade, ordem e orçamento de distribuição.
+
+| Camada | Responsabilidade |
+| :--- | :--- |
+| [Interface](frontend/README.md) | Biblioteca, leitor responsivo e acessibilidade |
+| [Modelo](frontend/reader-model.mjs) | Ordem das páginas, capítulos, marcadores e navegação |
+| [Pipeline](pipeline/README.md) | Preparação e validação de mídia |
+| [Manifesto](assets/schema/manifest.schema.json) | Contrato estrutural da edição |
+| [Testes](docs/testing-ci.md) | Verificação do modelo, empacotamento e regressões |
+
+O código do leitor é público. Este repositório não distribui originais do mangá, roteiros editoriais ou provas ainda não aprovadas.
+
+### Compromissos de distribuição
+
+- Hospedagem e distribuição a **R$ 0**, sem ativar cobrança automática.
+- No máximo **50 MB decimais (50.000.000 bytes) de imagens públicas por volume**, incluindo capas, editoriais, contracapas, thumbnails e variantes.
+- Preservação dos originais e publicação somente da edição autorizada.
+- Qualidade visual e navegação rápida, sem substituir a verificação editorial pela compressão ou pelo teste automatizado.
+
+A oferta gratuita de hospedagem pode mudar. Consulte a [decisão de arquitetura](docs/adr/0001-hosting.md) e a [comparação de alternativas](docs/hosting-comparison.md).
 
 ## Executar localmente
 
-Somente dados sintéticos, teste no computador local. Python 3.10+, Pillow com WebP e LittleCMS, Node.js para testes e jsonschema para teste integrado. Sem dependências web externas ou contratação de serviço.
+O protótipo usa dados e imagens **sintéticos**, não as páginas do mangá.
+
+Requisitos: Python 3.10+, Pillow com suporte a WebP e LittleCMS, Node.js e `jsonschema` para a validação integrada.
 
 ```sh
-cd frontend
+git clone https://github.com/Thomazrlima/apex-reader.git
+cd apex-reader/frontend
 python3 build-fixtures.py
 node --test test/*.test.mjs
 python3 -m http.server 8080 --bind 127.0.0.1
 ```
 
-Abra http://127.0.0.1:8080/ no próprio computador. Não exponha a porta a terceiros. O gerador cria apenas desenhos e textos sintéticos. As imagens geradas e manifesto de demonstração local não precisam ser versionados.
+Abra [http://127.0.0.1:8080/](http://127.0.0.1:8080/) no próprio computador. Não exponha a porta publicamente.
 
-Veja [pipeline de preparo local](pipeline/README.md) para teste de imagens sintéticas e relatórios, e [checklist de privacidade](docs/local-release-checklist.md) antes de qualquer commit ou possível release. A documentação da fundação está integrada na main; as alterações passam por validação antes da publicação.
-
-### Validação local
+Para verificar a mídia e o repositório, execute a partir da raiz:
 
 ```sh
 python3 scripts/check_public_tree.py
-cd pipeline
-python3 -m unittest -v test_assets.py
+python3 -m unittest discover -s pipeline -p 'test_*.py'
+python3 -m unittest discover -s scripts -p 'test_*.py'
 ```
 
-O smoke test independente `python3 scripts/verify_fixture_release.py <diretório-de-release-sintético>` valida o JSON Schema, dimensões, SHA-256 e soma física de bytes, além de rejeitar arquivos órfãos. Não constitui autorização de publicação. O teto obrigatório de 50 MB/volume e custo R$ 0 permanecem.
+Veja o [guia de testes](docs/testing-ci.md) para o smoke visual e o verificador de releases sintéticas. Essas verificações não autorizam por si só nenhuma publicação.
+
+## Documentação
+
+<details>
+<summary><strong>Produto, engenharia e publicação</strong></summary>
+
+- [Visão do produto](docs/product.md) e [roadmap](docs/roadmap.md).
+- [Arquitetura](docs/architecture.md) e [decisão de hospedagem](docs/adr/0001-hosting.md).
+- [Interface e acessibilidade](docs/ui-reader.md).
+- [Pipeline de imagens](docs/media-pipeline.md) e [desempenho](docs/performance.md).
+- [Manifesto de exemplo fictício](assets/examples/manifest.fixture.json).
+- [Testes e CI](docs/testing-ci.md).
+- [Privacidade](docs/privacy-release.md) e [checklist local de publicação](docs/local-release-checklist.md).
+- [Contribuição e proteção do conteúdo](CONTRIBUTING.md).
+
+</details>
+
+## Referências
+
+Documentação técnica que orienta a implementação, sem indicação de afiliação ou certificação.
+
+| Referência | Aplicação |
+| :--- | :--- |
+| [W3C · WCAG 2.2 — referência rápida](https://www.w3.org/WAI/WCAG22/quickref/) | Contraste, foco visível, operação por teclado e acessibilidade. |
+| [MDN · HTMLDialogElement](https://developer.mozilla.org/en-US/docs/Web/API/HTMLDialogElement) | Diálogos e menus modais. |
+| [Google for Developers · WebP](https://developers.google.com/speed/webp/) | Formato de distribuição de imagens e equilíbrio entre nitidez e tamanho. |
+| [JSON Schema](https://json-schema.org/) | Validação estrutural do contrato de dados da edição. |
+
+---
+
+<div align="center">
+
+  <a href="https://apex-reader-demo-thomaz.admirablepeacock64.chatgpt.site"><strong>LEIA APEX</strong></a>
+
+  <br>
+
+  <sub>Roteiro e concepção: Thomaz Rodrigues Lima &nbsp; · &nbsp; Recife &nbsp; · &nbsp; 2026</sub>
+
+</div>
