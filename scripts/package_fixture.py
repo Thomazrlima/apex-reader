@@ -7,7 +7,7 @@ from approved_fonts import add_fonts
 from PIL import Image
 from jsonschema import Draft202012Validator
 
-APP_FILES=("index.html","styles.css","app.mjs","reader-model.mjs")
+APP_FILES=("index.html","styles.css","app.mjs","reader-model.mjs","i18n.mjs","locale-release.mjs","localization-dom.mjs","flag-es-latam-v2.svg","flag-en-international.svg","FLAG-NOTICE.md")
 MAX_BYTES=50_000_000
 MAX_FILES=20_000
 MAX_ASSET=25*1024*1024
@@ -16,7 +16,7 @@ SECRET=re.compile(rb"(?i)(-----BEGIN [A-Z ]*PRIVATE KEY-----|gh[pousr]_[A-Za-z0-
 HEADERS=b"""/*
   X-Content-Type-Options: nosniff
   Referrer-Policy: no-referrer
-  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
 /
   Cache-Control: no-cache, must-revalidate
 /index.html
@@ -24,6 +24,14 @@ HEADERS=b"""/*
 /app.mjs
   Cache-Control: no-cache, must-revalidate
 /reader-model.mjs
+  Cache-Control: no-cache, must-revalidate
+/i18n.mjs
+  Cache-Control: no-cache, must-revalidate
+/locale-release.mjs
+  Cache-Control: no-cache, must-revalidate
+/localization-dom.mjs
+  Cache-Control: no-cache, must-revalidate
+/localization/*
   Cache-Control: no-cache, must-revalidate
 /styles.css
   Cache-Control: no-cache, must-revalidate
