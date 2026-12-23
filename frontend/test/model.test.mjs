@@ -69,3 +69,32 @@ test('manifest rejects absurd cover dimensions, area and declared bytes',()=>{
   const c=structuredClone(m);Object.assign(c.volumes[0].pages[0].variants[0],patch);assert.equal(validManifest(c),false);
  }
 });
+
+import {chapterScopes,chapterScope,chapterEntry,scopedChapterTarget} from '../reader-model.mjs';
+test('chapter scopes allocate physical opening and closing leaves exactly once',()=>{
+ for(const v of m.volumes){
+  const scopes=chapterScopes(v);
+  assert.deepEqual(scopes.flatMap(s=>s.pages.map(p=>p.id)),v.pages.map(p=>p.id));
+  assert.equal(new Set(scopes.flatMap(s=>s.pages.map(p=>p.id))).size,v.pages.length);
+  assert.equal(scopes[0].pages[0].kind,'cover');
+  assert.equal(scopes.at(-1).pages.at(-1).kind,'backcover');
+ }
+ const v=m.volumes[0];assert.deepEqual(chapterScopes(v).map(s=>s.pages.length),[6,4]);
+ assert.equal(chapterScope(v,'leaf-01').chapter.id,'chapter-01');
+ assert.equal(chapterScope(v,'leaf-10').chapter.id,'chapter-02');
+ assert.equal(chapterEntry(v,'chapter-01').id,'leaf-01');assert.equal(chapterEntry(v,'chapter-02').id,'leaf-07');
+});
+test('scoped chapter navigation reaches opening matter and avoids re-entering current scope',()=>{
+ const [v,w]=m.volumes;
+ assert.equal(scopedChapterTarget(m.volumes,v.id,'leaf-01',1).pageId,'leaf-07');
+ assert.equal(scopedChapterTarget(m.volumes,v.id,'leaf-01',-1),null);
+ assert.equal(scopedChapterTarget(m.volumes,v.id,'leaf-10',1).pageId,'leaf-01');
+ assert.equal(scopedChapterTarget(m.volumes,v.id,'leaf-10',1).volume.id,w.id);
+ assert.equal(scopedChapterTarget(m.volumes,w.id,'leaf-01',-1).pageId,'leaf-07');
+ assert.equal(scopedChapterTarget(m.volumes,w.id,'leaf-10',1),null);
+});
+test('a sole partial chapter includes both ends, spreads remain within scope',()=>{
+ const v=structuredClone(m.volumes[0]);v.chapters=[v.chapters[0]];v.pages=v.pages.filter(p=>!p.chapterId||p.chapterId===v.chapters[0].id);
+ const s=chapterScope(v,'leaf-10');assert.equal(s.chapter.id,'chapter-01');
+ assert.equal(s.pages.length,7);assert.deepEqual(groupsFor(s.pages,'double').flat().map(p=>p.id),v.pages.map(p=>p.id));
+});
