@@ -30,6 +30,7 @@ function setURL(mode='replace'){
 let titleAscending=true;
 const titleSelection=()=>readLocal('apex-reader.title-favorite',false);
 function titleTab(id,focus=false){
+ if(id==='covers'&&!manifest)return;
  for(const b of got('titleTabs').querySelectorAll('[role=tab]')){
   const selected=b.dataset.tabTarget===id;
   b.setAttribute('aria-selected',String(selected));b.tabIndex=selected?0:-1;
@@ -39,7 +40,7 @@ function titleTab(id,focus=false){
  got('titleMenu').hidden=true;$('[data-action=title-menu]').setAttribute('aria-expanded','false');
 }
 got('titleTabs').addEventListener('keydown',e=>{
- const tabs=[...got('titleTabs').querySelectorAll('[role=tab]')],i=tabs.indexOf(document.activeElement);
+ const tabs=[...got('titleTabs').querySelectorAll('[role=tab]:not(:disabled)')],i=tabs.indexOf(document.activeElement);
  const next=e.key==='Home'?0:e.key==='End'?tabs.length-1:e.key==='ArrowLeft'?i-1:e.key==='ArrowRight'?i+1:null;
  if(i<0||next===null)return;e.preventDefault();titleTab(tabs[(next+tabs.length)%tabs.length].dataset.tabTarget,true);
 });
@@ -179,7 +180,7 @@ dialog.querySelector('[role=tablist]').addEventListener('keydown',e=>{
 });
 dialog.addEventListener('click',e=>{const t=e.target.closest('[role=tab]');if(t)chooseTab(t);});
 function goLibrary(){vol=null;active=null;setURL('push');library();got('main').focus();}
-document.addEventListener('click',e=>{const b=e.target.closest('button[data-action]');if(!b)return;switch(b.dataset.action){
+document.addEventListener('click',e=>{const b=e.target.closest('button[data-action]');if(!b||b.disabled||(!manifest&&(b.hasAttribute('data-needs-manifest')||b.dataset.action==='open')))return;switch(b.dataset.action){
 case 'title-menu':{const n=got('titleMenu');n.hidden=!n.hidden;b.setAttribute('aria-expanded',String(!n.hidden));break;}
 case 'title-search':{const n=got('titleSearch');n.hidden=!n.hidden;b.setAttribute('aria-expanded',String(!n.hidden));if(!n.hidden){titleTab('chapters');got('chapterQuery').focus();}break;}
 case 'title-tab':titleTab(b.dataset.tabTarget,b.hasAttribute('role'));break;
@@ -226,6 +227,6 @@ S.addEventListener('click',e=>{if(e.target.closest('button')||performance.now()-
 });
 mobile.addEventListener('change',controls);
 addEventListener('hashchange',()=>manifest&&route());
-(async()=>{try{const source=manifestRequest(location.search);const res=await fetch(source.path,{cache:'no-store'});if(!res.ok)throw Error('HTTP '+res.status);manifest=await res.json();if(!validManifest(manifest)||manifest.mode!==source.mode)throw Error('manifesto inválido');route();}catch(e){const n=got('notice');n.textContent='Não deu para abrir a estante. '+e.message+'. ';const b=el('button','Tentar novamente');b.onclick=()=>location.reload();n.append(b);}})();
+(async()=>{try{const source=manifestRequest(location.search);const res=await fetch(source.path,{cache:'no-store'});if(!res.ok)throw Error('HTTP '+res.status);const data=await res.json();if(!validManifest(data)||data.mode!==source.mode)throw Error('manifesto inválido');manifest=data;for(const button of document.querySelectorAll('[data-needs-manifest]'))button.disabled=false;route();}catch(e){const n=got('notice');n.textContent='Não deu para abrir a estante. '+e.message+'. ';const b=el('button','Tentar novamente');b.onclick=()=>location.reload();n.append(b);}})();
 
 

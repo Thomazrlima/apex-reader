@@ -219,3 +219,6 @@ button:focus-visible,summary:focus-visible,#titleSearch input:focus-visible{outl
  filter:blur(2.5px) brightness(.48);
  mask-image:linear-gradient(to bottom,#000 0%,#000 22%,rgb(0 0 0 / .78) 45%,rgb(0 0 0 / .32) 70%,transparent 98%);
 }
+
+/* Allow native horizontal scrolling only in horizontal-strip mode. */
+#reader:has(#pages.wide) #surface{touch-action:pan-x pan-y pinch-zoom}
