@@ -8,7 +8,7 @@ for(const img of document.querySelectorAll('[data-brand-image]')){
 }
 const R=got('reader'), P=got('pages'), S=got('surface'), panel=got('panel'), opts=got('prefs'), mobile=matchMedia('(max-width:740px)');
 const defaults={mode:mobile.matches?'single':'double',dir:'ltr',offset:false,theme:'dark',fit:'screen',zoom:'1',bar:'bottom',pin:true,header:true,motion:false,barStyle:'line',hints:true};
-const choices={mode:['single','double','long','wide'],dir:['rtl','ltr'],theme:['dark','oled','light','cream'],fit:['screen','width','height','native'],zoom:['1','1.25','1.5','2'],bar:['bottom','top','left','right','none'],barStyle:['line','segments','hidden']};
+const choices={mode:['single','double','long','wide'],dir:['rtl','ltr'],theme:['dark','cursor','oled','slate','dracula','light','cream'],fit:['screen','width','height','native'],zoom:['1','1.25','1.5','2'],bar:['bottom','top','left','right','none'],barStyle:['line','segments','hidden']};
 const pref={...defaults};const saved=readLocal('apex-reader.preferences',{})||{};
 const stored=migrateReaderPreferences(saved);
 if(stored!==saved)writeLocal('apex-reader.preferences',stored);
@@ -41,7 +41,7 @@ function syncTitleBookmark(){
 }
 const titleDrawer=got('titleDrawer');
 function syncDrawerTheme(){
- const names={dark:'Escuro',oled:'Preto / OLED',light:'Claro',cream:'Creme'};
+ const names={dark:'Escuro',cursor:'Cursor',oled:'Preto / OLED',slate:'Slate',dracula:'Dracula',light:'Claro',cream:'Creme'};
  got('titleThemeCurrent').textContent=names[pref.theme];
  for(const button of got('titleThemes').querySelectorAll('[data-theme-choice]'))button.setAttribute('aria-pressed',String(button.dataset.themeChoice===pref.theme));
 }

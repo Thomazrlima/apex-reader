@@ -325,3 +325,22 @@ body[data-theme=oled] #library{--title-surface:#000;background:#000}
 .theme-mini small{left:25px;top:22px;width:20px;height:6px;background:var(--mini-mark)}
 @media(min-width:741px){#titleDrawer{width:320px;max-height:min(580px,calc(100dvh - 24px));inset:12px 12px auto auto;border:1px solid var(--line);border-radius:10px}}
 @media(prefers-reduced-motion:no-preference){body.ui-motion #titleDrawer[open]{animation:ui-drawer-in 150ms ease-out}}
+
+/* Distinct palettes shared by the library and reader; the artwork stays unfiltered. */
+body[data-theme=cursor]{color-scheme:dark;--bg:#111315;--panel:#191c1f;--soft:#25292e;--txt:#f0f2f4;--muted:#b6bdc5;--line:#4a545d;--accent:#9ac6ee}
+body[data-theme=slate]{color-scheme:dark;--bg:#263443;--panel:#303f50;--soft:#405267;--txt:#f2f6fb;--muted:#c8d7e5;--line:#697f95;--accent:#a7ddf2}
+body[data-theme=dracula]{color-scheme:dark;--bg:#252338;--panel:#302b48;--soft:#43395c;--txt:#f8f1ff;--muted:#d8c9eb;--line:#786896;--accent:#d8b6fb}
+body:is([data-theme=cursor],[data-theme=slate],[data-theme=dracula]) #library{--title-surface:var(--bg);--title-accent:var(--accent);background:var(--title-surface)}
+body:is([data-theme=cursor],[data-theme=slate],[data-theme=dracula]) #library #titleBookmark{background:var(--accent)}
+body:is([data-theme=cursor],[data-theme=slate],[data-theme=dracula]) #library #titleBookmark[aria-pressed=true]{background:color-mix(in srgb,var(--accent) 84%,white)}
+[data-theme-choice=cursor] .theme-mini{--mini-bg:#111315;--mini-ui:#25292e;--mini-ink:#e8edf2;--mini-mark:#9ac6ee}
+[data-theme-choice=slate] .theme-mini{--mini-bg:#263443;--mini-ui:#405267;--mini-ink:#dcecf8;--mini-mark:#a7ddf2}
+[data-theme-choice=dracula] .theme-mini{--mini-bg:#252338;--mini-ui:#43395c;--mini-ink:#e9d9f9;--mini-mark:#d8b6fb}
+.theme-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#titleDrawer .theme-choice{display:grid;align-content:start;min-width:0;gap:4px;min-height:88px;padding:6px}
+.theme-choice .theme-mini{width:100%;height:33px}
+.theme-choice .theme-mini i{top:10px;height:17px;width:21%;left:8%}
+.theme-choice .theme-mini em{top:11px;left:38%;width:46%}
+.theme-choice .theme-mini small{top:20px;left:38%;width:37%}
+#titleDrawer .theme-choice:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media(hover:hover){#titleDrawer .theme-choice:hover{background:var(--soft);border-color:var(--muted)}#titleDrawer .theme-choice[aria-pressed=true]:hover{border-color:var(--accent)}}
