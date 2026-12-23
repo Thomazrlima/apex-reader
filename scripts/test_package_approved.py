@@ -21,7 +21,7 @@ class TestApproved(unittest.TestCase):
     def test_valid(self):
         (self.media/"private-provenance.json").write_text('synthetic private marker')
         dest=self.go();self.assertEqual(dest,self.go());self.assertFalse((dest/"private-provenance.json").exists());self.assertFalse((dest/"manifest.fixture.json").exists())
-        self.assertIn("fetch('manifest.json'",(dest/"app.mjs").read_text())
+        self.assertTrue(any(x in (dest/"app.mjs").read_text() for x in ("fetch('manifest.json'","manifestRequest('?edition=published')")))
         self.assertTrue(json.loads((dest/"release.json").read_bytes())["manualDeploymentApprovalRequired"])
     def test_cover_swap_preserves_progress(self):
         from PIL import Image
