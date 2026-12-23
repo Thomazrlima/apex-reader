@@ -87,3 +87,31 @@ export function migrateReaderPreferences(value){
 }
 export function serializeReaderPreferences(value){return {...value,directionVersion:READER_DIR_VERSION};}
 export function stepForSide(direction,side){return (side==='right')===(direction==='ltr')?1:-1;}
+
+/** Physical leaves belong to one chapter: opening matter to the first, closing
+ * matter to the last. Any interstitial leaf belongs to the preceding chapter. */
+export function chapterScopes(volume){
+ const leaves=sortPages(volume.pages), chapters=[...volume.chapters].sort((a,b)=>leaves.findIndex(p=>p.id===a.firstPageId)-leaves.findIndex(p=>p.id===b.firstPageId));
+ if(!chapters.length)return [{chapter:null,pages:leaves}];
+ const scopes=chapters.map(chapter=>({chapter,pages:[]}));
+ const byId=new Map(scopes.map(s=>[s.chapter.id,s]));
+ let current=scopes[0];
+ for(const leaf of leaves){
+  if(leaf.chapterId&&byId.has(leaf.chapterId))current=byId.get(leaf.chapterId);
+  current.pages.push(leaf);
+ }
+ return scopes;
+}
+export function chapterScope(volume,pageId){
+ const scopes=chapterScopes(volume);
+ return scopes.find(s=>s.pages.some(p=>p.id===pageId))??scopes[0];
+}
+export function chapterEntry(volume,chapterId){
+ return chapterScopes(volume).find(s=>s.chapter?.id===chapterId)?.pages[0]??sortPages(volume.pages)[0];
+}
+export function scopedChapterTarget(volumes,volumeId,pageId,delta){
+ const volume=volumes.find(v=>v.id===volumeId);if(!volume)return null;
+ const scope=chapterScope(volume,pageId);
+ const target=chapterTarget(volumes,volumeId,scope.chapter?.firstPageId??pageId,delta);
+ return target?{...target,pageId:chapterEntry(target.volume,target.chapter.id).id}:null;
+}
