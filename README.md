@@ -1,10 +1,28 @@
-# APEX Reader
+<div align="center">
 
-Leitor web de mangá pensado para celular e desktop: navegação por capítulo, leitura simples ou dupla, direção configurável, modo contínuo, tela cheia e páginas visualmente fiéis à edição publicada.
+  <a href="https://apex-reader-demo-thomaz.admirablepeacock64.chatgpt.site">
+    <img src="https://apex-reader-demo-thomaz.admirablepeacock64.chatgpt.site/apex-brand.svg" alt="APEX" width="360">
+  </a>
 
-> **[Leia APEX online](https://apex-reader-demo-thomaz.admirablepeacock64.chatgpt.site)** — site público, com o Volume 1 completo e o Volume 2 em andamento. As edições aprovadas são publicadas separadamente do conteúdo de produção privado.
+  <br>
 
-## Documentação da fundação
+  <sub><strong>L E I T O R &nbsp; D I G I T A L</strong></sub>
+
+  <br><br>
+
+  **[Leia APEX ↗](https://apex-reader-demo-thomaz.admirablepeacock64.chatgpt.site)**
+
+  Volume 1 completo · Volume 2 em andamento
+
+  <sub>Celular e desktop &nbsp; · &nbsp; Leitura japonesa &nbsp; · &nbsp; Tela cheia</sub>
+
+</div>
+
+---
+
+Leitor web do mangá APEX: navegação por capítulos, leitura simples ou dupla, direção configurável, modo contínuo e fidelidade à edição publicada.
+
+## Bastidores do leitor
 
 - [Produto, escopo e critérios de aceite](docs/product.md)
 - [Arquitetura proposta](docs/architecture.md)
@@ -21,11 +39,11 @@ Leitor web de mangá pensado para celular e desktop: navegação por capítulo, 
 
 O código do leitor é público; o repositório editorial permanece privado. A versão pública utiliza o host atual do APEX Reader. O catálogo aprovado controla as atualizações, sem publicar provas ou rascunhos.
 
-## Restrições inegociáveis
+## Compromissos do projeto
 **Requisitos obrigatórios (decisão de 22/12/2026):** R$ 0 de custo de hospedagem e distribuição; no máximo **50 MB decimais (50.000.000 bytes) de imagens públicas por volume**, somando capa, páginas narrativas, editoriais, contracapa, thumbnails e quaisquer variantes/fallbacks. Originais privados intactos. Não ativar billing, recarga automática, domínio pago, R2 ou serviço pago. Se a oferta gratuita mudar, atingir cotas ou exigir pagamento, parar e propor alternativa gratuita antes de qualquer mudança. Não há garantia de gratuidade eterna.
 A distribuição atual usa o site público APEX Reader hospedado pelo serviço Sites. Cloudflare Pages estático gratuito e GitHub Pages gratuito foram avaliados como alternativas. A seleção de mídia por página deve equilibrar nitidez e orçamento sem publicar variantes pesadas redundantes.
 
-## Executar localmente (protótipo)
+## Executar localmente
 
 Somente dados sintéticos, teste no computador local. Python 3.10+, Pillow com WebP e LittleCMS, Node.js para testes e jsonschema para teste integrado. Sem dependências web externas ou contratação de serviço.
 
