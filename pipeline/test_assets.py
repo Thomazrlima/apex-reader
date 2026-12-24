@@ -24,6 +24,10 @@ class TestAssets(unittest.TestCase):
   self.assertEqual(sum(f.stat().st_size for f in p.rglob('*') if f.is_file()),r['totalBytes'])
   self.assertEqual(v['assetBytesTotal'],r['imagesBytes']);self.assertFalse(any('source' in str(x) for x in v['pages']))
   self.assertEqual(before,{f.name:f.read_bytes() for f in self.src.iterdir()})
+ def test_explicit_extended_budget(self):
+  p,r=self.run_build(limit=60_000_000);v=json.loads((p/'manifest.json').read_bytes())['volumes'][0]
+  self.assertEqual(v['assetBudgetBytes'],60_000_000);self.assertEqual(r['limitBytes'],60_000_000)
+  self.assertRaisesRegex(a.BuildError,'invalid budget',self.run_build,limit=60_000_001)
  def test_unapproved(self):self.bad(lambda c:c['pages'][2].update(approved=False),'unapproved')
  def test_order(self):self.bad(lambda c:c['pages'][2].update(ordinal=7),'sequence')
  def test_duplicate_page(self):self.bad(lambda c:c['pages'][2].update(id='p-2'),'duplicate')

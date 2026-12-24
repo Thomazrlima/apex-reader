@@ -109,3 +109,9 @@ test('prefetch waits for visible media and respects constrained connections',()=
  assert.equal(prefetchAllowed({effectiveType:'3g'},true),true);
  assert.equal(prefetchAllowed({effectiveType:'4g'},false),false);
 });
+
+test('budget allows only explicit legacy 50 MB or extended 60 MB caps',()=>{
+ const c=structuredClone(m);c.volumes[0].assetBudgetBytes=60_000_000;assert.ok(validManifest(c));
+ for(const cap of [49_999_999,50_000_001,60_000_001]){c.volumes[0].assetBudgetBytes=cap;assert.ok(!validManifest(c));}
+ c.volumes[0].assetBudgetBytes=60_000_000;c.volumes[0].assetBytesTotal=60_000_001;assert.ok(!validManifest(c));
+});

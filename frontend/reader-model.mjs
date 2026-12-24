@@ -22,7 +22,7 @@ export function validManifest(m){
  if(m?.schemaVersion!==1||!slug(m.editionId)||(m.progressId!==undefined&&!slug(m.progressId))||(m.releaseId!==undefined&&!slug(m.releaseId))||m.readingDirection!=='rtl'||!['fixture','published'].includes(m.mode)||!Array.isArray(m.volumes)||!m.volumes.length)return false;
  if(m.volumes.some(v=>!v)||!unique(m.volumes,v=>v.id)||!unique(m.volumes,v=>v.ordinal))return false;
  return m.volumes.every(v=>{
-  if(!slug(v.id)||!str(v.title)||v.title.length>120||!pos(v.ordinal)||!Array.isArray(v.chapters)||!Array.isArray(v.pages)||!v.pages.length||v.assetBudgetBytes!==50000000||!pos(v.assetBytesTotal)||v.assetBytesTotal>v.assetBudgetBytes)return false;
+  if(!slug(v.id)||!str(v.title)||v.title.length>120||!pos(v.ordinal)||!Array.isArray(v.chapters)||!Array.isArray(v.pages)||!v.pages.length||![50_000_000,60_000_000].includes(v.assetBudgetBytes)||!pos(v.assetBytesTotal)||v.assetBytesTotal>v.assetBudgetBytes)return false;
   if(v.chapters.some(c=>!c)||v.pages.some(p=>!p)||!unique(v.chapters,c=>c.id)||!unique(v.pages,p=>p.id)||!unique(v.pages,p=>p.ordinal))return false;
   const assets=new Map(), chapters=new Set(v.chapters.map(c=>c.id)), byPage=new Map(v.pages.map(p=>[p.id,p]));
   if(!v.chapters.every(c=>slug(c.id)&&str(c.title)&&c.title.length<=120&&byPage.get(c.firstPageId)?.chapterId===c.id&&byPage.get(c.lastPageId)?.chapterId===c.id&&byPage.get(c.firstPageId).ordinal<=byPage.get(c.lastPageId).ordinal))return false;

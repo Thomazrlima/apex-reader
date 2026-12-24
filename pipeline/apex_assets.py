@@ -6,6 +6,7 @@ from pathlib import Path, PurePosixPath
 from PIL import Image, ImageChops, ImageStat, ImageCms, features, __version__ as PIL_VERSION
 from math import log10
 MAX=50_000_000
+MAX_EXTENDED=60_000_000
 ID=re.compile(r'^[a-z0-9][a-z0-9-]{0,79}$')
 HASH=re.compile(r'^[a-f0-9]{64}$')
 KINDS={'cover','frontmatter','story','spread','backcover'}
@@ -115,7 +116,7 @@ def quality_metric(im,raw):
  if dec.size!=im.size:dec=dec.resize(im.size,Image.Resampling.LANCZOS)
  d=ImageChops.difference(im,dec);rms=ImageStat.Stat(d).rms;mse=sum(n*n for n in rms)/3
  return mse,99.0 if mse==0 else 10*log10(65025/mse)
-def manifest(cfg,choices):
+def manifest(cfg,choices,budget=MAX):
  pages=[];chapters=[]
  for p,c in zip(cfg['pages'],choices):
   path=f"media/{cfg['volume']['id']}/{p['id']}-{c['hash'][:16]}.webp"
@@ -125,10 +126,11 @@ def manifest(cfg,choices):
  for ch in cfg['chapters']:
   members=[p['id'] for p in pages if p.get('chapterId')==ch['id']]
   chapters.append({**ch,'firstPageId':members[0],'lastPageId':members[-1]})
- vol={**cfg['volume'],'assetBudgetBytes':MAX,'assetBytesTotal':sum(len(c['raw']) for c in choices),'chapters':chapters,'pages':pages}
+ vol={**cfg['volume'],'assetBudgetBytes':budget,'assetBytesTotal':sum(len(c['raw']) for c in choices),'chapters':chapters,'pages':pages}
  return {'schemaVersion':1,'editionId':cfg['editionId'],'mode':cfg['mode'],'readingDirection':'rtl','volumes':[vol]}
 def prepare(config,source_root,output_root,*,limit=MAX,allow_resize=False,cache=None):
- require(type(limit) is int and 0<limit<=MAX,'invalid budget')
+ require(type(limit) is int and 0<limit<=MAX_EXTENDED,'invalid budget')
+ budget=MAX if limit<=MAX else MAX_EXTENDED
  source_root=Path(source_root).resolve();output_root=Path(output_root).resolve()
  require(source_root.is_dir(),'source root missing');require(not output_root.is_relative_to(source_root) and not source_root.is_relative_to(output_root),'output/source must be separate trees')
  if cache:
@@ -151,7 +153,7 @@ def prepare(config,source_root,output_root,*,limit=MAX,allow_resize=False,cache=
  indexes=[0]*len(images)
  def current():return [cs[idx] for cs,idx in zip(cands,indexes)]
  def needed():
-  ch=current();return sum(len(c['raw']) for c in ch)+len(dump(manifest(cfg,ch)))
+  ch=current();return sum(len(c['raw']) for c in ch)+len(dump(manifest(cfg,ch,budget)))
  def optimize():
   while needed()>limit:
    options=[]
@@ -174,7 +176,7 @@ def prepare(config,source_root,output_root,*,limit=MAX,allow_resize=False,cache=
  if needed()>limit and allow_resize:
   add_stage(lambda im,p:(min(800,im.width),88 if p['kind']!='story' else 85));optimize()
  require(needed()<=limit,'asset+manifest budget exceeded; no release created')
- chosen=current();m=manifest(cfg,chosen);mb=dump(m)
+ chosen=current();m=manifest(cfg,chosen,budget);mb=dump(m)
  # Versioned immutable release folder, no absolute paths or master hashes in published manifest.
  release_id=sha(mb)[:20];output_root.mkdir(parents=True,exist_ok=True)
  target=output_root/release_id
