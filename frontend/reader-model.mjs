@@ -120,3 +120,18 @@ export function scopedChapterTarget(volumes,volumeId,pageId,delta){
 export function prefetchAllowed(connection, visibleReady){
  return visibleReady===true&&!connection?.saveData&&!['slow-2g','2g'].includes(connection?.effectiveType);
 }
+
+
+/** The title's chapter catalogue groups whole volumes; never split one across list pages. */
+export const TITLE_VOLUMES_PER_PAGE=2;
+export function paginateTitleVolumes(volumes,requestedPage=1,ascending=true,matches=()=>true){
+ let ordinal=0;
+ const groups=[...volumes].sort((a,b)=>a.ordinal-b.ordinal).map(v=>({
+  volume:v,entries:v.chapters.map(c=>({c,n:++ordinal})).filter(({c,n})=>matches(v,c,n))
+ })).filter(g=>g.entries.length);
+ if(!ascending){groups.reverse();for(const g of groups)g.entries.reverse();}
+ const total=Math.max(1,Math.ceil(groups.length/TITLE_VOLUMES_PER_PAGE));
+ const current=Number.isFinite(requestedPage)?Math.trunc(requestedPage):1;
+ const page=Math.min(total,Math.max(1,current));
+ return {page,total,matchedVolumes:groups.length,groups:groups.slice((page-1)*TITLE_VOLUMES_PER_PAGE,page*TITLE_VOLUMES_PER_PAGE)};
+}

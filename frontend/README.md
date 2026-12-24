@@ -24,3 +24,6 @@ Para empacotar branding privado sem rastrear nenhum ativo neste repo, configure 
 
 ### Direção padrão
 A interface começa em esquerda → direita. Preferências antigas herdavam RTL automaticamente, portanto a atualização muda apenas a direção (uma única vez); outras preferências continuam. Pode escolher RTL novamente em **Configurações do leitor → Layout de página**, e essa escolha é lembrada. A direção altera navegação e disposição de pares, nunca a ordem física, conteúdo das folhas ou sequência interna dos quadros.
+
+## Catálogo de capítulos
+A lista agrupa os capítulos em volumes inteiros, com no máximo dois volumes por página. Busca e ordem das entradas respeitam a mesma paginação, sem dividir um volume entre páginas nem alterar a leitura.
