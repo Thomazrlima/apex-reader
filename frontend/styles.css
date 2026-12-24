@@ -437,3 +437,66 @@ SOFTWARE.
 .localized-cover>img:not(.locale-overlay){width:100%;height:auto;display:block}
 .locale-cover-error{position:absolute;inset:0;display:grid;place-content:center;font-size:.85rem;line-height:1.3;padding:8px;text-align:center;background:var(--panel);margin:0}
 #titleCovers figure>.localized-cover{width:100%}
+
+/* Desktop title page: keep the 1120px readable column, let a single cover
+   ambience extend to the edges. This does not affect the fixed reader. */
+@media (min-width:1153px){
+  #library{
+    max-width:none;
+    width:100%;
+    min-height:100dvh;
+    padding-inline:max(1rem,calc((100% - 1120px) / 2));
+    background:var(--title-surface);
+  }
+  /* Very low-contrast, theme-aware racing-line texture only in the gutters;
+     the center stays clean and the two edges never become hard black rails. */
+  #library::before{
+    content:"";
+    position:absolute;
+    inset:0;
+    z-index:-2;
+    pointer-events:none;
+    background:
+      radial-gradient(ellipse 44% 39% at 5% 40%,color-mix(in srgb,var(--title-accent) 7%,transparent),transparent 100%),
+      radial-gradient(ellipse 38% 33% at 95% 58%,color-mix(in srgb,var(--txt) 5%,transparent),transparent 100%),
+      repeating-linear-gradient(145deg,transparent 0 12px,color-mix(in srgb,var(--txt) 2%,transparent) 12px 13px);
+    mask-image:linear-gradient(to right,#000 0%,#000 max(0px,calc(50% - 630px)),transparent calc(50% - 480px),transparent calc(50% + 480px),#000 min(100%,calc(50% + 630px)),#000 100%);
+  }
+  #library .title-banner>#titleBackdrop{
+    left:50%;
+    right:auto;
+    width:100vw;
+    max-width:none;
+    transform:translateX(-50%);
+    object-position:center 27%;
+    filter:blur(7px) brightness(.46) saturate(.76);
+    mask-image:linear-gradient(to bottom,#000 0%,#000 24%,rgb(0 0 0 / .86) 46%,rgb(0 0 0 / .45) 73%,transparent 99%);
+  }
+  /* One image, one vignette: no repeated cover art or added media request. */
+  #library .title-banner::after{
+    content:"";
+    position:absolute;
+    left:50%;
+    top:-56px;
+    bottom:-60px;
+    width:100vw;
+    transform:translateX(-50%);
+    z-index:-1;
+    pointer-events:none;
+    background:linear-gradient(to right,
+      color-mix(in srgb,var(--title-surface) 76%,transparent) 0%,
+      color-mix(in srgb,var(--title-surface) 29%,transparent) 16%,
+      transparent 35%,transparent 65%,
+      color-mix(in srgb,var(--title-surface) 29%,transparent) 84%,
+      color-mix(in srgb,var(--title-surface) 76%,transparent) 100%);
+    mask-image:linear-gradient(to bottom,#000 0%,#000 43%,transparent 100%);
+  }
+  /* A pale cover wash is preferable behind dark type in the paper themes. */
+  body:is([data-theme=light],[data-theme=cream]) #library .title-banner>#titleBackdrop{
+    filter:blur(8px) brightness(1.05) saturate(.68);
+    opacity:.40;
+  }
+  body[data-theme=oled] #library .title-banner>#titleBackdrop{
+    filter:blur(7px) brightness(.36) saturate(.70);
+  }
+}
