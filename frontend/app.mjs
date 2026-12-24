@@ -1,4 +1,4 @@
-import{sortPages,groupsFor,groupAt,pageForGesture,readLocal,writeLocal,validManifest,chapterTarget,volumeTarget,pageFragment,manifestRequest,progressStorageKey,bookmarkFor,resolveBookmark,resolveDeepLink,migrateReaderPreferences,serializeReaderPreferences,stepForSide,chapterScope,chapterEntry,scopedChapterTarget,prefetchAllowed}from './reader-model.mjs';
+import{sortPages,groupsFor,groupAt,pageForGesture,readLocal,writeLocal,validManifest,chapterTarget,volumeTarget,pageFragment,manifestRequest,progressStorageKey,bookmarkFor,resolveBookmark,resolveDeepLink,migrateReaderPreferences,serializeReaderPreferences,stepForSide,chapterScope,chapterEntry,scopedChapterTarget,prefetchAllowed,paginateTitleVolumes}from './reader-model.mjs';
 import {LOCALES,DEFAULT_LOCALE,LANGUAGE_NAMES,t,number,quantity,facts} from './i18n.mjs';
 import {LocaleRelease,sha256} from './locale-release.mjs';
 import {captureStatic,renderPair} from './localization-dom.mjs';
@@ -68,7 +68,6 @@ function selectLocale(code,{persist=true,refresh=true}={}){
  return true;
 }
 let titleAscending=true,titlePage=1;
-const TITLE_PAGE_LIMIT=50;
 const titleSelection=()=>readLocal('apex-reader.title-favorite',false);
 function syncTitleBookmark(){
  const b=got('titleBookmark'), saved=!!titleSelection();b.setAttribute('aria-pressed',String(saved));b.title=saved?L('unsave'):L('save');b.setAttribute('aria-label',b.title);
@@ -160,17 +159,12 @@ function library(){
  titleChapterList();
 }
 function titleChapterList(){
- const wrap=got('volumes'), state=progress(), order=[...manifest.volumes].sort((a,b)=>a.ordinal-b.ordinal);
+ const wrap=got('volumes'),state=progress();
  const filter=fold(got('chapterQuery').value.trim());
- wrap.replaceChildren();let count=0,ordinal=0;
- const indexed=order.map(v=>({v,entries:v.chapters.map(c=>({c,n:++ordinal}))}));
- if(!titleAscending)indexed.reverse();
- const matched=indexed.flatMap(({v,entries})=>(titleAscending?entries:[...entries].reverse()).filter(({c,n})=>!filter||fold(chapterLabel(v,c)).includes(filter)||fold(c.title).includes(filter)||String(n)===filter).map(entry=>({...entry,v})));
- const total=Math.max(1,Math.ceil(matched.length/TITLE_PAGE_LIMIT));titlePage=Math.min(total,Math.max(1,titlePage));
- const visible=matched.slice((titlePage-1)*TITLE_PAGE_LIMIT,titlePage*TITLE_PAGE_LIMIT);
- const pageGroups=new Map();
- for(const entry of visible){const group=pageGroups.get(entry.v);if(group)group.push(entry);else pageGroups.set(entry.v,[entry]);}
- got('titlePagination').hidden=!matched.length;
+ wrap.replaceChildren();let count=0;
+ const result=paginateTitleVolumes(manifest.volumes,titlePage,titleAscending,(v,c,n)=>!filter||fold(chapterLabel(v,c)).includes(filter)||fold(c.title).includes(filter)||String(n)===filter);
+ titlePage=result.page;const total=result.total;
+ got('titlePagination').hidden=!result.matchedVolumes;
  got('titlePageReport').textContent=L('pageNumber',{n:N(titlePage)})+' / '+N(total);
  const numbers=got('titlePageNumbers');numbers.replaceChildren();
  const shown=total<=5?Array.from({length:total},(_,i)=>i+1):[...new Set([1,titlePage-1,titlePage,titlePage+1,total].filter(n=>n>=1&&n<=total))].sort((a,b)=>a-b);
@@ -180,7 +174,7 @@ function titleChapterList(){
   if(n===titlePage)item.setAttribute('aria-current','page');numbers.append(item);
  }
  got('titlePagePrev').disabled=titlePage===1;got('titlePageNext').disabled=titlePage===total;
- for(const [v,selection]of pageGroups){
+ for(const {volume:v,entries:selection}of result.groups){
   const first=Math.min(...selection.map(x=>x.n)),last=Math.max(...selection.map(x=>x.n));
   const cover=el('details',null,'title-volume'),heading=el('summary');cover.open=true;
   const countEl=el('span',String(selection.length),'volume-count');countEl.append(uiIcon('down'));heading.append(el('strong',L('volume',{n:N(v.ordinal)})+( /parcial/i.test(v.title)?' ('+L('partial')+')':'')),el('span',first!==last?L('chapterRange',{start:N(first),end:N(last)}):L('chapterShort',{n:N(first)})),countEl);cover.append(heading);
