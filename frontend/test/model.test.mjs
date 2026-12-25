@@ -115,3 +115,16 @@ test('budget allows only explicit legacy 50 MB or extended 60 MB caps',()=>{
  for(const cap of [49_999_999,50_000_001,60_000_001]){c.volumes[0].assetBudgetBytes=cap;assert.ok(!validManifest(c));}
  c.volumes[0].assetBudgetBytes=60_000_000;c.volumes[0].assetBytesTotal=60_000_001;assert.ok(!validManifest(c));
 });
+
+test('optional editorial footer is tied to the exact base variant, bounded and counted once',()=>{
+ const c=structuredClone(m),v=c.volumes[0],page=v.pages.find(p=>p.kind==='story'&&p.variants.length===1),a=page.variants[0];
+ const h='a'.repeat(64);page.footer={path:'media/'+v.id+'/footer-'+h.slice(0,20)+'.webp',sha256:h,bytes:128,width:20,height:30,canvasWidth:a.width,canvasHeight:a.height,x:a.width-20,y:a.height-30,sourceSha256:a.sha256};v.assetBytesTotal+=128;
+ assert.equal(validManifest(c),true);
+ for(const patch of [{sourceSha256:'b'.repeat(64)},{canvasWidth:a.width+1},{x:a.width},{path:'../footer.webp'},{path:'media/'+v.id+'/footer-'+h.slice(0,19)+'.webp'},{bytes:0},{height:0},{y:-1},{unexpected:true}]){
+  const bad=structuredClone(c),q=bad.volumes[0].pages.find(p=>p.footer);Object.assign(q.footer,patch);assert.equal(validManifest(bad),false,JSON.stringify(patch));
+ }
+ const bad=structuredClone(c);bad.volumes[0].assetBytesTotal--;assert.equal(validManifest(bad),false);
+ const two=structuredClone(c),q=two.volumes[0].pages.find(p=>p.footer);q.variants.push({...q.variants[0]});assert.equal(validManifest(two),false);
+ const cover=structuredClone(c),pCover=cover.volumes[0].pages.find(p=>p.kind==='cover');pCover.footer=structuredClone(page.footer);assert.equal(validManifest(cover),false);
+ assert.equal(validManifest(m),true);
+});
