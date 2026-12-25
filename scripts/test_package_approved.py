@@ -106,6 +106,23 @@ class TestApproved(unittest.TestCase):
     def test_output_git(self):
         self.out.mkdir();(self.out/".git").mkdir()
         with self.assertRaisesRegex(ValueError,"outside Git"):self.go()
+    def test_footer_roundtrip_and_integrity(self):
+        from PIL import Image
+        manifest=json.loads((self.media/"manifest.json").read_bytes());v=manifest["volumes"][0]
+        page=next(x for x in v["pages"] if x["kind"]=="story")
+        a=page["variants"][0]
+        self.assertEqual(len(page["variants"]),1)
+        buf=p.io.BytesIO();Image.new("RGB",(12,12),(255,255,255)).save(buf,format="WEBP",lossless=True)
+        blob=buf.getvalue();h=p.sha(blob);rel="media/"+v["id"]+"/footer-"+h[:20]+".webp"
+        (self.media/rel).write_bytes(blob)
+        footer={"path":rel,"sha256":h,"bytes":len(blob),"width":12,"height":12,"canvasWidth":a["width"],"canvasHeight":a["height"],"x":a["width"]-12,"y":a["height"]-12,"sourceSha256":a["sha256"]}
+        def add(d):
+            w=d["volumes"][0];w["assetBytesTotal"]+=len(blob)
+            next(x for x in w["pages"] if x["id"]==page["id"])["footer"]=footer
+        self.rewrite(add)
+        dest=self.go();self.assertEqual((dest/rel).read_bytes(),blob)
+        self.rewrite(lambda d:next(x for x in d["volumes"][0]["pages"] if x.get("footer"))["footer"].update(sourceSha256="0"*64))
+        with self.assertRaisesRegex(ValueError,"footer source"):self.go()
     def test_budget(self):
         self.rewrite(lambda d:d["volumes"][0].update(assetBytesTotal=1))
         with self.assertRaisesRegex(ValueError,"budget"):self.go()

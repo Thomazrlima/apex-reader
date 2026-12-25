@@ -11,7 +11,8 @@ from package_fixture import APP_FILES, HEADERS, MAX_ASSET, MAX_BYTES, MAX_FILES,
 PRIVATE_METADATA={"README.txt","private-provenance.json","cover-update.json","report.json"}
 ID=re.compile(r"^[a-z0-9][a-z0-9-]{0,79}$")
 HEX=re.compile(r"^[a-f0-9]{64}$")
-MAX_BUNDLE_BYTES=MAX_BYTES+2_000_000
+MAX_BUNDLE_BYTES=60_000_000+2_000_000
+APPROVED_PATH=re.compile(r"media/[a-z0-9_-]+/[a-z0-9_-]+-([a-f0-9]{16}|[a-f0-9]{20})[.]webp")
 ACK="prepare-approved-local-only"
 
 class Bundle:
@@ -84,16 +85,27 @@ def prepare(frontend,bundles,approval,schema,out,ack):
             media={}
             for page in v["pages"]:
                 for variant in page["variants"]:
-                    rel=variant["path"];m=SAFE_PATH.fullmatch(rel)
+                    rel=variant["path"];m=APPROVED_PATH.fullmatch(rel)
                     require(m and rel.startswith("media/"+v["id"]+"/") and variant["format"]=="webp","bad media path")
                     blob=b.read(rel);h=sha(blob)
-                    require(h==variant["sha256"] and h[:16]==m.group(1) and len(blob)==variant["bytes"],"asset hash/bytes mismatch")
+                    require(h==variant["sha256"] and h[:len(m.group(1))]==m.group(1) and len(blob)==variant["bytes"],"asset hash/bytes mismatch")
                     with Image.open(io.BytesIO(blob)) as im:
                         require(im.format=="WEBP" and im.size==(variant["width"],variant["height"]) and getattr(im,"n_frames",1)==1,"bad media dimensions")
                         im.verify()
                     require(rel not in payload or payload[rel]==blob,"colliding media paths")
                     payload[rel]=blob;media[rel]=len(blob)
-            require(sum(media.values())==v["assetBytesTotal"] and sum(media.values())<=MAX_BYTES,"volume budget mismatch")
+                if "footer" in page:
+                    o=page["footer"];a=page["variants"][0]
+                    require(page["kind"]=="story" and len(page["variants"])==1 and o["sourceSha256"]==a["sha256"] and o["canvasWidth"]==a["width"] and o["canvasHeight"]==a["height"],"footer source mismatch")
+                    require(o["x"]+o["width"]<=o["canvasWidth"] and o["y"]+o["height"]<=o["canvasHeight"],"footer bounds")
+                    rel=o["path"];require(rel in ["media/"+v["id"]+"/footer-"+o["sha256"][:n]+".webp" for n in (16,20)],"bad footer path")
+                    blob=b.read(rel);require(sha(blob)==o["sha256"] and len(blob)==o["bytes"],"footer hash/bytes mismatch")
+                    with Image.open(io.BytesIO(blob)) as im:
+                        require(im.format=="WEBP" and im.size==(o["width"],o["height"]) and getattr(im,"n_frames",1)==1 and b"VP8L" in blob,"bad footer dimensions or lossless encoding")
+                        im.verify()
+                    require(rel not in payload or payload[rel]==blob,"colliding footer paths")
+                    payload[rel]=blob;media[rel]=len(blob)
+            require(sum(media.values())==v["assetBytesTotal"] and sum(media.values())<=v["assetBudgetBytes"],"volume budget mismatch")
             require(not b.names-{"manifest.json"}-set(media)-PRIVATE_METADATA,"unexpected bundle file")
             volumes.append(v)
         finally:b.close()
