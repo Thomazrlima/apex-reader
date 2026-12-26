@@ -12,6 +12,23 @@ class TestAssets(unittest.TestCase):
    if kind in ('story','spread'):p['chapterId']='c-1'
    pages.append(p)
   self.c={'editionId':'test-edition','mode':'fixture','volume':{'id':'v-1','title':'Fixture','ordinal':1},'chapters':[{'id':'c-1','title':'Chapter'}],'pages':pages}
+ def test_webp_story(self):
+  page=self.c['pages'][2]
+  f=self.src/'3.webp'
+  with Image.open(self.src/'3.png') as im: im.save(f,lossless=True)
+  page.update(source=f.name,sourceSha256=a.sha(f.read_bytes()))
+  _,report=self.run_build()
+  self.assertEqual(report['pages'][2]['format'],'webp')
+  self.assertEqual(a.sha(f.read_bytes()),page['sourceSha256'])
+ def test_webp_rejects_disguised_png_and_animation(self):
+  f=self.src/'3.webp'
+  page=self.c['pages'][2]
+  f.write_bytes((self.src/'3.png').read_bytes())
+  page.update(source=f.name,sourceSha256=a.sha(f.read_bytes()))
+  with self.assertRaises(a.BuildError): a.load_source(self.src,page)
+  Image.new('RGB',(32,32),'red').save(f,save_all=True,append_images=[Image.new('RGB',(32,32),'blue')])
+  page.update(sourceSha256=a.sha(f.read_bytes()))
+  with self.assertRaises(a.BuildError): a.load_source(self.src,page)
  def tearDown(self):self.tmp.cleanup()
  def run_build(self,config=None,**kw):
   self.cfg.write_bytes(a.dump(config or self.c));return a.prepare(self.cfg,self.src,self.out,**kw)

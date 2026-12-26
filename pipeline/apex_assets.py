@@ -30,10 +30,11 @@ def safe_source(root,rel):
 def load_source(root,p):
  path=safe_source(root,p['source'])
  b=path.read_bytes(); require(HASH.fullmatch(p['sourceSha256'] or '') is not None and sha(b)==p['sourceSha256'],'source hash mismatch: '+p['id'])
- require(path.suffix.lower()=='.png','master must be PNG')
+ expected={'.png':'PNG','.webp':'WEBP'}.get(path.suffix.lower())
+ require(expected is not None,'master must be WebP or PNG')
  try:
   with Image.open(io.BytesIO(b)) as im:
-   require(im.format=='PNG' and getattr(im,'n_frames',1)==1,'wrong MIME or animated PNG')
+   require(im.format==expected and getattr(im,'n_frames',1)==1,'wrong MIME or animated master')
    im.verify()
   with Image.open(io.BytesIO(b)) as im:
    require(im.width*im.height<=40_000_000 and min(im.size)>0,'image dimensions invalid')
@@ -49,10 +50,10 @@ def load_source(root,p):
     color_policy='embedded-icc-converted-to-srgb'
    else:
     require('gamma' not in im.info or 'srgb' in im.info or abs(float(im.info['gamma'])-.45455)<.015,'unsupported unprofiled PNG gamma')
-    out=im.convert('RGB');color_policy='srgb-assumed-for-unprofiled-png'
+    out=im.convert('RGB');color_policy='srgb-assumed-for-unprofiled-'+expected.lower()
    if transparency:
     white=Image.new('RGB',out.size,'white');white.paste(out,mask=alpha);out=white
- except (OSError,Image.DecompressionBombError) as e:raise BuildError('invalid PNG: '+p['id']) from e
+ except (OSError,Image.DecompressionBombError) as e:raise BuildError('invalid image: '+p['id']) from e
  return out,sha(out.tobytes()+str(out.size).encode()),{'colorPolicy':color_policy,'transparencyFlattenedOnWhite':transparency}
 def validate_config(cfg):
  exact_keys(cfg,('editionId','mode','volume','pages','chapters'))
