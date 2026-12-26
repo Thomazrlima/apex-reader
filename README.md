@@ -163,3 +163,7 @@ Documentação técnica que orienta a implementação, sem indicação de afilia
   <sub>Roteiro e concepção: Thomaz Rodrigues Lima &nbsp; · &nbsp; Recife &nbsp; · &nbsp; 2026</sub>
 
 </div>
+
+## Formatos de produção
+
+As páginas narrativas aprovadas e as imagens sintéticas de teste usam WebP. Mantenha os documentos editoriais em Markdown. PNG continua disponível para capas e fontes legadas. PDFs de leitura são exportações opcionais. Nunca inclua obras privadas nos testes ou neste repositório.

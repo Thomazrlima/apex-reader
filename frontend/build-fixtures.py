@@ -18,8 +18,8 @@ def asset(i,kind):
    d.rectangle((65,y,w-65,y+(h-150)//3),fill=('#e6d8c1','#d5c1a4','#cad1cc')[j],outline='#625950',width=3)
    d.polygon([(80,y+38),(w//2,y+15),(w-120,y+40),(w-90,y+(h-180)//3),(95,y+(h-180)//3)],outline='#7c7265')
  d.text((65,h-48),f'FIXTURE ORIGINAL | {i:02d} | {kind}',fill='#293942')
- s=assets/f'f{i:02d}.png';im.save(s,optimize=True); b=s.read_bytes()
- return dict(path=s.relative_to(root).as_posix(),format='png',width=w,height=h,bytes=len(b),sha256=hashlib.sha256(b).hexdigest())
+ s=assets/f'f{i:02d}.webp';im.save(s,lossless=True); b=s.read_bytes()
+ return dict(path=s.relative_to(root).as_posix(),format='webp',width=w,height=h,bytes=len(b),sha256=hashlib.sha256(b).hexdigest())
 p=[]
 for i,(kind,chapter,num) in enumerate([('cover',None,None),('frontmatter',None,None),('story','chapter-01',1),('story','chapter-01',2),('story','chapter-01',3),('spread','chapter-01',4),('story','chapter-02',1),('story','chapter-02',2),('story','chapter-02',3),('backcover',None,None)],1):
  q=dict(id=f'leaf-{i:02d}',ordinal=i,kind=kind,layout='pairable' if kind=='story' else 'singleton',displayNumber=num,alt=f'Folha sintética {i}, composta por formas geométricas; não é arte do mangá.',variants=[asset(i,kind)])

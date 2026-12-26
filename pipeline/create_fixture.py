@@ -12,7 +12,7 @@ def generate(root):
   d.rectangle((25,25,size[0]-25,size[1]-25),outline='black',width=3)
   d.text((40,40),f'SYNTHETIC FIXTURE {i}',fill='black')
   for y in range(100,size[1]-50,15):d.line((45,y,size[0]-45,y+8),fill=(60,60,60),width=1)
-  f=masters/f'page-{i}.png';im.save(f)
+  f=masters/f'page-{i}.webp';im.save(f,lossless=True)
   p={'id':f'p-{i}','ordinal':i,'kind':kind,'layout':'pairable' if kind=='story' else 'singleton','displayNumber':i-2 if kind in ('story','spread') else None,'alt':f'Synthetic fixture page {i}','source':f.name,'sourceSha256':sha(f.read_bytes()),'approved':True}
   if kind in ('story','spread'):p['chapterId']='chapter-1'
   pages.append(p)
