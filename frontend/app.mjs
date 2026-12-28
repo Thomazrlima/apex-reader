@@ -2,6 +2,7 @@ import{sortPages,groupsFor,groupAt,pageForGesture,readLocal,writeLocal,validMani
 import {LOCALES,DEFAULT_LOCALE,LANGUAGE_NAMES,t,number,quantity,facts} from './i18n.mjs';
 import {LocaleRelease,sha256} from './locale-release.mjs';
 import {captureStatic,renderPair} from './localization-dom.mjs';
+import {mediaShardForPath} from './media-origin.mjs';
 let locale=DEFAULT_LOCALE,localeRelease=null;
 const L=(key,args={})=>t(locale,key,args),N=n=>number(locale,n);
 const staticUI=captureStatic(document);
@@ -150,7 +151,7 @@ function library(){
  const coverRecord=pageRecord(ordered[0],cover),backdrop=got('titleBackdrop');
  const sharedCover=locale===DEFAULT_LOCALE||(coverRecord?.status==='approved'&&coverRecord.disposition==='unchanged');
  backdrop.hidden=!sharedCover;
- if(sharedCover){const source=variant(cover).path;if(backdrop.getAttribute('src')!==source)backdrop.src=source;}else backdrop.removeAttribute('src');
+ if(sharedCover){const asset=variant(cover),source=asset.path;if(mediaShardForPath(source,manifest.mediaOrigins)){void renderPair(backdrop,null,asset,{status:'approved',disposition:'unchanged'},null,null,manifest.mediaOrigins).catch(()=>{backdrop.hidden=true;});}else{backdrop.style.visibility='';if(backdrop.getAttribute('src')!==source)backdrop.src=source;}}else backdrop.removeAttribute('src');
  syncTitleBookmark();
  got('titleEdition').textContent=manifest.mode==='fixture'?L('demoEdition'):L('digitalEdition');
  got('aboutAvailable').textContent=got('titleFacts').textContent;
@@ -257,7 +258,7 @@ function localizedFigure(page,lazy){
  const alert=el('div');alert.hidden=true;alert.setAttribute('role','alert');const retry=action('retry',L('retry'));alert.append(el('p',L('imageError')),retry);
  f.append(im);if(overlay)f.append(overlay);if(footer)f.append(footer);f.append(alert);let loading=false;
  const load=async()=>{if(loading)return;loading=true;retry.disabled=true;retry.textContent=L('retrying');
-  try{await renderPair(im,overlay,v,record,footer,page.footer);if(f.isConnected){pageReady(f);const refocus=document.activeElement===retry;alert.hidden=true;if(refocus)S.focus({preventScroll:true});}}
+  try{await renderPair(im,overlay,v,record,footer,page.footer,manifest.mediaOrigins);if(f.isConnected){pageReady(f);const refocus=document.activeElement===retry;alert.hidden=true;if(refocus)S.focus({preventScroll:true});}}
   catch{if(f.isConnected)alert.hidden=false;}
   finally{loading=false;retry.disabled=false;retry.textContent=L('retry');}
  };
@@ -269,14 +270,14 @@ function renderCover(old,v,p){
  const img=old.cloneNode(false);img.removeAttribute('src');img.style.visibility='';img.alt=pageAlt(v,p);
  const oldStack=old.closest('.localized-cover');if(oldStack)oldStack.replaceWith(img);else old.replaceWith(img);
  const asset=variant(p);
- if(locale===DEFAULT_LOCALE){img.src=asset.path;return;}
- const stack=el('div',null,'localized-cover'),record=pageRecord(v,p);stack.style.aspectRatio=asset.width+'/'+asset.height;img.replaceWith(stack);stack.append(img);img.width=asset.width;img.height=asset.height;img.style.visibility='hidden';
+ if(locale===DEFAULT_LOCALE&&!mediaShardForPath(asset.path,manifest.mediaOrigins)){img.src=asset.path;return;}
+ const stack=el('div',null,'localized-cover'),record=locale===DEFAULT_LOCALE?{status:'approved',disposition:'unchanged'}:pageRecord(v,p);stack.style.aspectRatio=asset.width+'/'+asset.height;img.replaceWith(stack);stack.append(img);img.width=asset.width;img.height=asset.height;img.style.visibility='hidden';
  const layer=record?.disposition==='overlay'?el('img',null,'locale-overlay'):null;
  if(layer){layer.alt='';layer.setAttribute('aria-hidden','true');layer.style.visibility='hidden';stack.append(layer);}
- void renderPair(img,layer,asset,record).catch(()=>{if(stack.isConnected){const e=el('p',L('imageError'),'locale-cover-error');e.setAttribute('role','status');stack.append(e);}});
+ void renderPair(img,layer,asset,record,null,null,manifest.mediaOrigins).catch(()=>{if(stack.isConnected){const e=el('p',L('imageError'),'locale-cover-error');e.setAttribute('role','status');stack.append(e);}});
 }
 function figure(page,lazy=false){
- if(locale!==DEFAULT_LOCALE||page.footer)return localizedFigure(page,lazy);
+ if(locale!==DEFAULT_LOCALE||page.footer||mediaShardForPath(variant(page).path,manifest.mediaOrigins))return localizedFigure(page,lazy);
  const f=el('figure');f.dataset.page=page.id;const v=variant(page);f.style.setProperty('--ratio',v.width/v.height);f.style.setProperty('--native',v.width+'px');
  const im=el('img');im.width=v.width;im.height=v.height;im.alt=page.alt;im.decoding='async';im.loading=lazy?'lazy':'eager';im.draggable=false;
  const error=el('div');error.hidden=true;error.setAttribute('role','alert');const retry=action('retry',L('retry'));error.append(el('p',L('imageError')),retry);f.append(im,error);
@@ -342,7 +343,7 @@ function scheduleAdjacentPrefetch(version){
   if(!prefetchAllowed(navigator.connection,figures.length>0&&figures.every(f=>f.dataset.loaded==='true')))return;
   controller.abort();prefetchWait=null;
   // At most one next group; previous pages have already been viewed.
-  preloads=(g[gid+1]??[]).map(p=>{const im=new Image();im.fetchPriority='low';im.src=variant(p).path;return im;});
+  preloads=(g[gid+1]??[]).filter(p=>!mediaShardForPath(variant(p).path,manifest.mediaOrigins)).map(p=>{const im=new Image();im.fetchPriority='low';im.src=variant(p).path;return im;});
  };
  P.addEventListener('apex-page-ready',attempt,{signal:controller.signal});attempt();
 }

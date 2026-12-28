@@ -43,6 +43,17 @@
       "items": {
         "$ref": "#/$defs/volume"
       }
+    },
+    "mediaOrigins": {
+      "type": "object",
+      "properties": {
+        "volume-05": {
+          "type": "string",
+          "pattern": "^https://raw\\.githubusercontent\\.com/Thomazrlima/apex-reader/[a-f0-9]{40}$"
+        }
+      },
+      "additionalProperties": false,
+      "description": "Optional immutable public distribution origin for approved volume-05 WebPs."
     }
   },
   "$defs": {
