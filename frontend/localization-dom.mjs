@@ -1,5 +1,6 @@
 import {t,sourceKey,LANGUAGE_NAMES,DEFAULT_LOCALE} from './i18n.mjs';
 import {verifiedFetch} from './locale-release.mjs';
+import {mediaShardForPath} from './media-origin.mjs';
 const neutral=new Set(['APEX','APE','X','Thomaz Lima','M','Esc','Page Up / Page Down','Home / End','日本語 (Japonês)',...Object.values(LANGUAGE_NAMES)]);
 export function captureStatic(doc){
  const nodes=[],attrs=[],unmapped=new Set();
@@ -17,10 +18,10 @@ export function captureStatic(doc){
 // Footer paths are immutable/content-addressed. Keep only a bounded set of verified
 // bytes across redraws/language changes; retry a rejected request rather than poisoning cache.
 const footerCache=new Map();const MAX_FOOTERS=32,MAX_FOOTER_CACHE_BYTES=2_000_000;let cachedFooterBytes=0;
-function footerBytes(o){
- const key=o.path+'|'+o.sha256+'|'+o.bytes;
+function footerBytes(o,mediaOrigins){
+ const key=(mediaShardForPath(o.path,mediaOrigins)||'local')+'|'+o.path+'|'+o.sha256+'|'+o.bytes;
  if(footerCache.has(key)){const entry=footerCache.get(key);footerCache.delete(key);footerCache.set(key,entry);return entry.value;}
- const value=verifiedFetch(o.path,o.sha256,fetch,20_000_000,o.bytes);
+ const value=verifiedFetch(o.path,o.sha256,fetch,20_000_000,o.bytes,mediaOrigins);
   if(o.bytes<=MAX_FOOTER_CACHE_BYTES){
   const entry={value,bytes:o.bytes};footerCache.set(key,entry);cachedFooterBytes+=o.bytes;
   const remove=k=>{const old=footerCache.get(k);if(old){cachedFooterBytes-=old.bytes;footerCache.delete(k);}};
@@ -28,8 +29,8 @@ function footerBytes(o){
   value.catch(()=>{if(footerCache.get(key)===entry)remove(key);});
  }return value;
 }
-async function decodeImage(img,path,sha,w,h,bytes,promise=null){
- const data=await (promise??verifiedFetch(path,sha,fetch,20_000_000,bytes)),url=URL.createObjectURL(new Blob([data],{type:path.endsWith('.png')?'image/png':path.endsWith('.avif')?'image/avif':path.endsWith('.jpg')?'image/jpeg':'image/webp'}));
+async function decodeImage(img,path,sha,w,h,bytes,promise=null,mediaOrigins=undefined){
+ const data=await (promise??verifiedFetch(path,sha,fetch,20_000_000,bytes,mediaOrigins)),url=URL.createObjectURL(new Blob([data],{type:path.endsWith('.png')?'image/png':path.endsWith('.avif')?'image/avif':path.endsWith('.jpg')?'image/jpeg':'image/webp'}));
  try{img.src=url;await img.decode();if(img.naturalWidth!==w||img.naturalHeight!==h)throw Error('dimension mismatch');}finally{URL.revokeObjectURL(url);}
 }
 function positionLayer(img,o){
@@ -39,22 +40,22 @@ function positionLayer(img,o){
  img.style.right='auto';img.style.bottom='auto';
 }
 /** Load verified base + locale layer + editorial footer atomically. No partial page is shown. */
-export async function renderPair(baseImg,layerImg,variant,record,footerImg=null,footer=null){
+export async function renderPair(baseImg,layerImg,variant,record,footerImg=null,footer=null,mediaOrigins=undefined){
  const images=[baseImg,layerImg,footerImg].filter(Boolean);
  for(const image of images)image.style.visibility='hidden';
  try{
   if(!record||record.status!=='approved')throw Error('unapproved leaf');
   if(footer&&(!footerImg||footer.sourceSha256!==variant.sha256||footer.canvasWidth!==variant.width||footer.canvasHeight!==variant.height))throw Error('footer source mismatch');
-  const tasks=[decodeImage(baseImg,variant.path,variant.sha256,variant.width,variant.height,variant.bytes)];
+  const tasks=[decodeImage(baseImg,variant.path,variant.sha256,variant.width,variant.height,variant.bytes,null,mediaOrigins)];
   if(record.disposition==='overlay'){
    if(!layerImg)throw Error('missing layer element');
-   const o=record.overlay;positionLayer(layerImg,o);tasks.push(decodeImage(layerImg,o.path,o.sha256,o.width,o.height,o.bytes));
+   const o=record.overlay;positionLayer(layerImg,o);tasks.push(decodeImage(layerImg,o.path,o.sha256,o.width,o.height,o.bytes,null,mediaOrigins));
   }
   if(footer){
    positionLayer(footerImg,footer);
    // A distinct element after the language layer uses the same normalized coordinate system.
    footerImg.style.zIndex='1';footerImg.style.borderRadius='0';
-   tasks.push(decodeImage(footerImg,footer.path,footer.sha256,footer.width,footer.height,footer.bytes,footerBytes(footer)));
+   tasks.push(decodeImage(footerImg,footer.path,footer.sha256,footer.width,footer.height,footer.bytes,footerBytes(footer,mediaOrigins),mediaOrigins));
   }
   await Promise.all(tasks);for(const image of images)image.style.visibility='visible';
  }catch(e){for(const image of images)image.style.visibility='hidden';throw e;}
