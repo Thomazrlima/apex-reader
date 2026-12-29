@@ -24,9 +24,19 @@ test('volume 6 has a separate immutable pin, without broadening allowed origins'
  const v6=origin.slice(0,-40)+'b'.repeat(40), m={...map,'volume-06':v6};
  assert.equal(validMediaOrigins(m,[{id:'volume-05'},{id:'volume-06'}]),true);
  assert.equal(validMediaOrigins(m,[{id:'volume-05'}]),false);
- assert.equal(validMediaOrigins({'volume-07':v6},[{id:'volume-07'}]),false);
+ assert.equal(validMediaOrigins({'volume-08':v6},[{id:'volume-08'}]),false);
  assert.equal(resolveMediaPath('media/volume-06/a.webp',m),v6+'/media/volume-06/a.webp');
  assert.equal(resolveMediaPath('localization/ja-JP/volume-06-c26-p1.webp',m),v6+'/localization/ja-JP/volume-06-c26-p1.webp');
  assert.equal(resolveMediaPath('media/volume-05/a.webp',m),origin+'/media/volume-05/a.webp');
  assert.throws(()=>resolveMediaPath('media/volume-06/a.webp',{'volume-06':v6+'/foo'}));
+});
+
+test('V7 uses an independent immutable pin and verified local lettering',()=>{
+ const v7=origin.slice(0,-40)+'c'.repeat(40),m={...map,'volume-07':v7};
+ assert.equal(validMediaOrigins(m,[{id:'volume-05'},{id:'volume-07'}]),true);
+ assert.equal(validMediaOrigins({'volume-08':v7},[{id:'volume-08'}]),false);
+ assert.equal(validMediaOrigins({'volume-07':v7+'/foo'},[{id:'volume-07'}]),false);
+ assert.equal(resolveMediaPath('media/volume-07/a.webp',m),v7+'/media/volume-07/a.webp');
+ for(const p of ['c31-p1','author-note','editorial','back-cover']){const x='localization/ja-JP/volume-07-local-'+p+'.webp';assert.equal(resolveMediaPath(x,m),x)}
+ assert.equal(resolveMediaPath('media/volume-05/a.webp',m),origin+'/media/volume-05/a.webp');
 });

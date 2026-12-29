@@ -54,10 +54,14 @@
         "volume-06": {
           "type": "string",
           "pattern": "^https://raw\\.githubusercontent\\.com/Thomazrlima/apex-reader/[a-f0-9]{40}$"
+        },
+        "volume-07": {
+          "type": "string",
+          "pattern": "^https://raw\\.githubusercontent\\.com/Thomazrlima/apex-reader/[a-f0-9]{40}$"
         }
       },
       "additionalProperties": false,
-      "description": "Optional immutable public distribution origins for approved volume-05 and volume-06 WebPs."
+      "description": "Optional exact immutable public distribution origins for approved volume-05, volume-06 and volume-07 WebPs."
     }
   },
   "$defs": {
