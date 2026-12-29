@@ -32,7 +32,7 @@ export function validateLocalization(base,baseSha,release,locale){
    if(base.mediaOrigins&&Object.hasOwn(base.mediaOrigins,v.id)&&(!o.path.startsWith('localization/'+locale+'/'+v.id+'-')||!o.path.endsWith('.webp')))return false;
    const previous=overlayFiles.get(o.path);if(previous&&(previous.sha256!==o.sha256||previous.bytes!==o.bytes))return false;overlayFiles.set(o.path,o);return p.variants.every(a=>Math.abs(cw*a.height/ch-a.width)<=1.01);
   });
-  return ok&&v.assetBytesTotal+[...overlayFiles.values()].reduce((n,o)=>n+o.bytes,0)<=60_000_000;
+  return ok&&v.assetBytesTotal+[...overlayFiles.values()].reduce((n,o)=>n+o.bytes,0)<=(v.id==='volume-06'&&v.assetBudgetBytes===80_000_000?80_000_000:60_000_000);
  });}catch{return false;}
 }
 export class LocaleRelease{

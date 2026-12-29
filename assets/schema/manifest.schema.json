@@ -299,16 +299,41 @@
           "description": "Teto decimal de todos os arquivos de imagem públicos atribuídos ao volume.",
           "enum": [
             50000000,
-            60000000
+            60000000,
+            80000000
           ]
         },
         "assetBytesTotal": {
           "type": "integer",
           "minimum": 1,
-          "maximum": 60000000,
+          "maximum": 80000000,
           "description": "Total declarado de paths únicos; CI deve verificar os bytes físicos e imagens auxiliares."
         }
-      }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "id": {
+                "const": "volume-06"
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "assetBudgetBytes": {
+                "enum": [
+                  50000000,
+                  60000000
+                ]
+              },
+              "assetBytesTotal": {
+                "maximum": 60000000
+              }
+            }
+          }
+        }
+      ]
     },
     "footer": {
       "type": "object",
