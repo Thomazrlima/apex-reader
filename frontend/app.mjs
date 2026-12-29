@@ -271,7 +271,7 @@ function renderCover(old,v,p){
  const oldStack=old.closest('.localized-cover');if(oldStack)oldStack.replaceWith(img);else old.replaceWith(img);
  const asset=variant(p);
  if(locale===DEFAULT_LOCALE&&!mediaShardForPath(asset.path,manifest.mediaOrigins)){img.src=asset.path;return;}
- const stack=el('div',null,'localized-cover'),record=locale===DEFAULT_LOCALE?{status:'approved',disposition:'unchanged'}:pageRecord(v,p);stack.style.aspectRatio=asset.width+'/'+asset.height;img.replaceWith(stack);stack.append(img);img.width=asset.width;img.height=asset.height;img.style.visibility='hidden';
+ const stack=el('div',null,'localized-cover'),record=locale===DEFAULT_LOCALE?{status:'approved',disposition:'unchanged'}:pageRecord(v,p);stack.dataset.disposition=record?.disposition??'unknown';const fixedCard=record?.disposition==='unchanged'&&!!img.closest('#titleCovers');stack.style.aspectRatio=fixedCard?'1054/1492':asset.width+'/'+asset.height;img.replaceWith(stack);stack.append(img);img.width=asset.width;img.height=asset.height;img.style.visibility='hidden';
  const layer=record?.disposition==='overlay'?el('img',null,'locale-overlay'):null;
  if(layer){layer.alt='';layer.setAttribute('aria-hidden','true');layer.style.visibility='hidden';stack.append(layer);}
  void renderPair(img,layer,asset,record,null,null,manifest.mediaOrigins).catch(()=>{if(stack.isConnected){const e=el('p',L('imageError'),'locale-cover-error');e.setAttribute('role','status');stack.append(e);}});

@@ -500,3 +500,6 @@ SOFTWARE.
     filter:blur(7px) brightness(.36) saturate(.70);
   }
 }
+
+/* Shared, unchanged gallery covers use the same frame and cover crop for local and verified remote assets. Reading pages and future translated cover layers keep native proportions. */
+#titleCovers figure>.localized-cover[data-disposition="unchanged"]>img:not(.locale-overlay){box-sizing:border-box;width:100%;height:100%;aspect-ratio:1054/1492;object-fit:cover;object-position:center;background:#171717;border:1px solid var(--line);border-radius:6px}
