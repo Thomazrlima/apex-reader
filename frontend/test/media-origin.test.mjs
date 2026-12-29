@@ -19,3 +19,14 @@ test('external fetch remains credential-free and fails closed on wrong bytes',as
  await assert.rejects(verifiedFetch(path,'0'.repeat(64),mock,100,3,map),/integrity/);
  await assert.rejects(verifiedFetch(path,sha,mock,100,2,map),/integrity/);
 });
+
+test('volume 6 has a separate immutable pin, without broadening allowed origins',()=>{
+ const v6=origin.slice(0,-40)+'b'.repeat(40), m={...map,'volume-06':v6};
+ assert.equal(validMediaOrigins(m,[{id:'volume-05'},{id:'volume-06'}]),true);
+ assert.equal(validMediaOrigins(m,[{id:'volume-05'}]),false);
+ assert.equal(validMediaOrigins({'volume-07':v6},[{id:'volume-07'}]),false);
+ assert.equal(resolveMediaPath('media/volume-06/a.webp',m),v6+'/media/volume-06/a.webp');
+ assert.equal(resolveMediaPath('localization/ja-JP/volume-06-c26-p1.webp',m),v6+'/localization/ja-JP/volume-06-c26-p1.webp');
+ assert.equal(resolveMediaPath('media/volume-05/a.webp',m),origin+'/media/volume-05/a.webp');
+ assert.throws(()=>resolveMediaPath('media/volume-06/a.webp',{'volume-06':v6+'/foo'}));
+});
