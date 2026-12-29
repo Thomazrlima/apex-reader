@@ -15,6 +15,9 @@ export function mediaShardForPath(path,origins){
  const m=path.match(/^media\/(volume-[0-9]+)\/.+\.webp$/)||path.match(/^localization\/(?:en|fr|es|pt-PT|ja-JP)\/(volume-[0-9]+)-.+\.webp$/);
  if(!m||!Object.hasOwn(origins,m[1]))return null;
  if(!validOrigin(m[1],origins[m[1]]))throw Error('unapproved media origin');
+ // New V6 lettering overlays use the existing Site static host; hashes are still verified.
+ // Old V6 overlay paths keep their original immutable GitHub origin.
+ if(/^localization\/(?:en|fr|es|pt-PT|ja-JP)\/volume-06-local-c[0-9]+-p[0-9]+\.webp$/.test(path))return null;
  return origins[m[1]];
 }
 export function resolveMediaPath(path,origins){const shard=mediaShardForPath(path,origins);return shard?shard+'/'+path:path;}
