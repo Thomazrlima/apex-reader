@@ -58,10 +58,14 @@
         "volume-07": {
           "type": "string",
           "pattern": "^https://raw\\.githubusercontent\\.com/Thomazrlima/apex-reader/[a-f0-9]{40}$"
+        },
+        "volume-08": {
+          "type": "string",
+          "pattern": "^https://raw\\.githubusercontent\\.com/Thomazrlima/apex-reader/[a-f0-9]{40}$"
         }
       },
       "additionalProperties": false,
-      "description": "Optional exact immutable public distribution origins for approved volume-05, volume-06 and volume-07 WebPs."
+      "description": "Optional exact immutable public distribution origins for approved volume-05 through volume-08 WebPs."
     }
   },
   "$defs": {
@@ -300,41 +304,184 @@
           }
         },
         "assetBudgetBytes": {
-          "description": "Teto decimal de todos os arquivos de imagem públicos atribuídos ao volume.",
+          "description": "Decimal cap on one approved volume, or one opted-in contiguous Volume 8 part. Runtime and offline build verify per-locale sums.",
           "enum": [
             50000000,
             60000000,
-            80000000
+            80000000,
+            130000000
           ]
         },
         "assetBytesTotal": {
           "type": "integer",
           "minimum": 1,
-          "maximum": 80000000,
-          "description": "Total declarado de paths únicos; CI deve verificar os bytes físicos e imagens auxiliares."
+          "maximum": 9007199254740991,
+          "description": "Total declared unique base paths across the visible volume. Integrity and opted-in part coverage/actual sizes are checked by runtime and pipeline."
+        },
+        "assetBudgetParts": {
+          "description": "Opt-in accounting metadata: complete ordered partition of physical leaves, contiguous within chapter scope. Not a new UI or media download unit.",
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "pageIds",
+              "assetBytesTotal"
+            ],
+            "properties": {
+              "pageIds": {
+                "type": "array",
+                "minItems": 1,
+                "uniqueItems": true,
+                "items": {
+                  "$ref": "#/$defs/identifier"
+                }
+              },
+              "assetBytesTotal": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 60000000
+              }
+            }
+          }
         }
       },
       "allOf": [
         {
           "if": {
+            "required": [
+              "assetBudgetParts"
+            ]
+          },
+          "then": {
             "properties": {
               "id": {
-                "const": "volume-06"
+                "const": "volume-08"
+              },
+              "assetBudgetBytes": {
+                "const": 60000000
               }
             }
           },
           "else": {
-            "properties": {
-              "assetBudgetBytes": {
-                "enum": [
-                  50000000,
-                  60000000
-                ]
+            "allOf": [
+              {
+                "if": {
+                  "properties": {
+                    "id": {
+                      "const": "volume-07"
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "assetBudgetBytes": {
+                      "enum": [
+                        50000000,
+                        60000000,
+                        80000000,
+                        130000000
+                      ]
+                    }
+                  }
+                },
+                "else": {
+                  "if": {
+                    "properties": {
+                      "id": {
+                        "const": "volume-06"
+                      }
+                    }
+                  },
+                  "then": {
+                    "properties": {
+                      "assetBudgetBytes": {
+                        "enum": [
+                          50000000,
+                          60000000,
+                          80000000
+                        ]
+                      }
+                    }
+                  },
+                  "else": {
+                    "properties": {
+                      "assetBudgetBytes": {
+                        "enum": [
+                          50000000,
+                          60000000
+                        ]
+                      }
+                    }
+                  }
+                }
               },
-              "assetBytesTotal": {
-                "maximum": 60000000
+              {
+                "if": {
+                  "properties": {
+                    "assetBudgetBytes": {
+                      "const": 50000000
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "assetBytesTotal": {
+                      "maximum": 50000000
+                    }
+                  }
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "assetBudgetBytes": {
+                      "const": 60000000
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "assetBytesTotal": {
+                      "maximum": 60000000
+                    }
+                  }
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "assetBudgetBytes": {
+                      "const": 80000000
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "assetBytesTotal": {
+                      "maximum": 80000000
+                    }
+                  }
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "assetBudgetBytes": {
+                      "const": 130000000
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "assetBytesTotal": {
+                      "maximum": 130000000
+                    }
+                  }
+                }
               }
-            }
+            ]
           }
         }
       ]

@@ -33,11 +33,44 @@ export function validFooter(page,volumeId){
  Number.isSafeInteger(o.x)&&Number.isSafeInteger(o.y)&&o.x>=0&&o.y>=0&&
  o.x+o.width<=o.canvasWidth&&o.y+o.height<=o.canvasHeight;
 }
+/** Storage accounting only: never modifies the chapter/page sequence or requests assets.
+ * Legacy editions retain their existing volume ceiling. Volume 8 can opt into
+ * <=60 MB contiguous parts, with each locale's overlays checked separately. */
+const partOptIn=v=>v?.id==='volume-08'&&v.assetBudgetBytes===60_000_000;
+export function baseBytesForPages(pages){
+ const paths=new Map();
+ for(const p of pages){
+  for(const a of [...p.variants,...(p.footer?[p.footer]:[])])paths.set(a.path,a.bytes);
+ }
+ return [...paths.values()].reduce((n,bytes)=>n+bytes,0);
+}
+export function resolveAssetBudgetParts(v){
+ // Undefined is the original schema; null, empty arrays, and foreign volume IDs fail closed.
+ if(v.assetBudgetParts===undefined)return [{pages:sortPages(v.pages),assetBytesTotal:v.assetBytesTotal}];
+ if(!partOptIn(v)||!Array.isArray(v.assetBudgetParts)||!v.assetBudgetParts.length||v.assetBudgetParts.length>v.pages.length)return null;
+ const ordered=sortPages(v.pages), scopes=chapterScopes(v);
+ const scopedOrder=scopes.flatMap(s=>s.pages);
+ if(scopedOrder.length!==ordered.length||scopedOrder.some((p,i)=>p.id!==ordered[i].id))return null;
+ const scopeOf=new Map(scopes.flatMap((s,i)=>s.pages.map(p=>[p.id,i])));
+ const resolved=[];let cursor=0;
+ for(const part of v.assetBudgetParts){
+  if(!part||typeof part!=='object'||Array.isArray(part)||Object.keys(part).length!==2||
+     !Object.hasOwn(part,'pageIds')||!Object.hasOwn(part,'assetBytesTotal')||
+     !Array.isArray(part.pageIds)||!part.pageIds.length||!pos(part.assetBytesTotal)||
+     part.assetBytesTotal>v.assetBudgetBytes)return null;
+  const pages=ordered.slice(cursor,cursor+part.pageIds.length);
+  if(pages.length!==part.pageIds.length||pages.some((p,i)=>p.id!==part.pageIds[i])||
+     pages.some(p=>scopeOf.get(p.id)!==scopeOf.get(pages[0].id)))return null;
+  if(baseBytesForPages(pages)!==part.assetBytesTotal)return null;
+  resolved.push({pages,assetBytesTotal:part.assetBytesTotal});cursor+=pages.length;
+ }
+ return cursor===ordered.length?resolved:null;
+}
 export function validManifest(m){
  if(m?.schemaVersion!==1||!slug(m.editionId)||(m.progressId!==undefined&&!slug(m.progressId))||(m.releaseId!==undefined&&!slug(m.releaseId))||m.readingDirection!=='rtl'||!['fixture','published'].includes(m.mode)||!Array.isArray(m.volumes)||!m.volumes.length)return false;
  if(m.volumes.some(v=>!v)||!unique(m.volumes,v=>v.id)||!unique(m.volumes,v=>v.ordinal)||!validMediaOrigins(m.mediaOrigins,m.volumes))return false;
  return m.volumes.every(v=>{
-  if(!slug(v.id)||!str(v.title)||v.title.length>120||!pos(v.ordinal)||!Array.isArray(v.chapters)||!Array.isArray(v.pages)||!v.pages.length||!(v.id==='volume-07'?[50_000_000,60_000_000,80_000_000,130_000_000]:v.id==='volume-06'?[50_000_000,60_000_000,80_000_000]:[50_000_000,60_000_000]).includes(v.assetBudgetBytes)||!pos(v.assetBytesTotal)||v.assetBytesTotal>v.assetBudgetBytes)return false;
+  if(!slug(v.id)||!str(v.title)||v.title.length>120||!pos(v.ordinal)||!Array.isArray(v.chapters)||!Array.isArray(v.pages)||!v.pages.length||!(v.id==='volume-07'?[50_000_000,60_000_000,80_000_000,130_000_000]:v.id==='volume-06'?[50_000_000,60_000_000,80_000_000]:[50_000_000,60_000_000]).includes(v.assetBudgetBytes)||!pos(v.assetBytesTotal)||(v.assetBudgetParts===undefined&&v.assetBytesTotal>v.assetBudgetBytes))return false;
   if(v.chapters.some(c=>!c)||v.pages.some(p=>!p)||!unique(v.chapters,c=>c.id)||!unique(v.pages,p=>p.id)||!unique(v.pages,p=>p.ordinal))return false;
   const assets=new Map(), chapters=new Set(v.chapters.map(c=>c.id)), byPage=new Map(v.pages.map(p=>[p.id,p]));
   if(!v.chapters.every(c=>slug(c.id)&&str(c.title)&&c.title.length<=120&&byPage.get(c.firstPageId)?.chapterId===c.id&&byPage.get(c.lastPageId)?.chapterId===c.id&&byPage.get(c.firstPageId).ordinal<=byPage.get(c.lastPageId).ordinal))return false;
@@ -55,7 +88,7 @@ export function validManifest(m){
     assets.set(o.path,{...o,footer:true});
    }
   }
-  return [...assets.values()].reduce((sum,a)=>sum+a.bytes,0)===v.assetBytesTotal;
+  return [...assets.values()].reduce((sum,a)=>sum+a.bytes,0)===v.assetBytesTotal&&resolveAssetBudgetParts(v)!==null;
  });
 }
 

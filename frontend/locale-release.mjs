@@ -1,4 +1,5 @@
 import {resolveMediaPath} from './media-origin.mjs';
+import {resolveAssetBudgetParts} from './reader-model.mjs';
 import {LOCALES,DEFAULT_LOCALE,LANGUAGE_NAMES} from './i18n.mjs';
 export {LOCALES,DEFAULT_LOCALE,LANGUAGE_NAMES};
 const hex=x=>typeof x==='string'&&/^[a-f0-9]{64}$/.test(x);
@@ -32,7 +33,21 @@ export function validateLocalization(base,baseSha,release,locale){
    if(base.mediaOrigins&&Object.hasOwn(base.mediaOrigins,v.id)&&(!o.path.startsWith('localization/'+locale+'/'+v.id+'-')||!o.path.endsWith('.webp')))return false;
    const previous=overlayFiles.get(o.path);if(previous&&(previous.sha256!==o.sha256||previous.bytes!==o.bytes))return false;overlayFiles.set(o.path,o);return p.variants.every(a=>Math.abs(cw*a.height/ch-a.width)<=1.01);
   });
-  return ok&&v.assetBytesTotal+[...overlayFiles.values()].reduce((n,o)=>n+o.bytes,0)<=(v.id==='volume-07'&&v.assetBudgetBytes===130_000_000?130_000_000:['volume-06','volume-07'].includes(v.id)&&v.assetBudgetBytes===80_000_000?80_000_000:60_000_000);
+  if(!ok)return false;
+  if(v.assetBudgetParts!==undefined){
+   const parts=resolveAssetBudgetParts(v);
+   if(!parts)return false;
+   const localizedById=new Map(w.pages.map(q=>[q.id,q]));
+   return parts.every(part=>{
+    const overlays=new Map();
+    for(const p of part.pages){
+     const o=localizedById.get(p.id)?.overlay;if(o)overlays.set(o.path,o.bytes);
+    }
+    return part.assetBytesTotal+[...overlays.values()].reduce((n,bytes)=>n+bytes,0)<=v.assetBudgetBytes;
+   });
+  }
+  // Retain exact legacy V1–7 budget rules for all existing manifests.
+  return v.assetBytesTotal+[...overlayFiles.values()].reduce((n,o)=>n+o.bytes,0)<=(v.id==='volume-07'&&v.assetBudgetBytes===130_000_000?130_000_000:['volume-06','volume-07'].includes(v.id)&&v.assetBudgetBytes===80_000_000?80_000_000:60_000_000);
  });}catch{return false;}
 }
 export class LocaleRelease{
