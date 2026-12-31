@@ -25,10 +25,10 @@
 ## Trailer
 
 <p align="center">
-  <a href="https://raw.githubusercontent.com/Thomazrlima/apex-reader/public-media-trailer/trailer/apex-trailer.mp4">
+  <a href="https://cdn.jsdelivr.net/gh/Thomazrlima/apex-reader@public-media-trailer/trailer/apex-trailer.mp4">
     <img src="https://raw.githubusercontent.com/Thomazrlima/apex-reader/public-media-trailer/trailer/apex-trailer-previa.webp" alt="Trailer do APEX: corridas do mangá em movimento e o leitor em uso" width="480">
   </a>
-  <br><a href="https://raw.githubusercontent.com/Thomazrlima/apex-reader/public-media-trailer/trailer/apex-trailer.mp4"><strong>▶ Baixar o trailer com som (45 s, 9 MB)</strong></a>
+  <br><a href="https://cdn.jsdelivr.net/gh/Thomazrlima/apex-reader@public-media-trailer/trailer/apex-trailer.mp4"><strong>▶ Assistir com som (45 s)</strong></a>
 </p>
 
 ## A história
