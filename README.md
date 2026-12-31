@@ -22,6 +22,15 @@
 
 ---
 
+## Trailer
+
+<p align="center">
+  <a href="https://github.com/Thomazrlima/apex-reader/blob/public-media-trailer/trailer/apex-trailer.mp4">
+    <img src="https://raw.githubusercontent.com/Thomazrlima/apex-reader/public-media-trailer/trailer/apex-trailer-previa.webp" alt="Trailer do APEX: corridas do mangá em movimento e o leitor em uso" width="480">
+  </a>
+  <br><a href="https://github.com/Thomazrlima/apex-reader/blob/public-media-trailer/trailer/apex-trailer.mp4"><strong>▶ Assistir com som (45 s)</strong></a>
+</p>
+
 ## A história
 
 Francisco Serra tem doze anos e passa os sábados no kartódromo onde o pai trabalha. Enquanto os outros garotos treinam, ele ajuda a varrer os boxes. Um kart antigo, o 53, lhe dá a primeira chance de entrar na pista.
