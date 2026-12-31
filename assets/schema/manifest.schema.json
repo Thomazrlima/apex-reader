@@ -62,10 +62,18 @@
         "volume-08": {
           "type": "string",
           "pattern": "^https://raw\\.githubusercontent\\.com/Thomazrlima/apex-reader/[a-f0-9]{40}$"
+        },
+        "volume-09": {
+          "type": "string",
+          "pattern": "^https://raw\\.githubusercontent\\.com/Thomazrlima/apex-reader/[a-f0-9]{40}$"
+        },
+        "volume-10": {
+          "type": "string",
+          "pattern": "^https://raw\\.githubusercontent\\.com/Thomazrlima/apex-reader/[a-f0-9]{40}$"
         }
       },
       "additionalProperties": false,
-      "description": "Optional exact immutable public distribution origins for approved volume-05 through volume-08 WebPs."
+      "description": "Optional exact immutable public distribution origins for approved volume-05 through volume-10 WebPs."
     }
   },
   "$defs": {
@@ -304,7 +312,7 @@
           }
         },
         "assetBudgetBytes": {
-          "description": "Decimal cap on one approved volume, or one opted-in contiguous Volume 8 part. Runtime and offline build verify per-locale sums.",
+          "description": "Decimal cap on one approved volume, or one opted-in contiguous Volume 8–10 part. Runtime and offline build verify per-locale sums.",
           "enum": [
             50000000,
             60000000,
@@ -357,7 +365,11 @@
           "then": {
             "properties": {
               "id": {
-                "const": "volume-08"
+                "enum": [
+                  "volume-08",
+                  "volume-09",
+                  "volume-10"
+                ]
               },
               "assetBudgetBytes": {
                 "const": 60000000

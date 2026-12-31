@@ -128,3 +128,17 @@ test('optional editorial footer is tied to the exact base variant, bounded and c
  const cover=structuredClone(c),pCover=cover.volumes[0].pages.find(p=>p.kind==='cover');pCover.footer=structuredClone(page.footer);assert.equal(validManifest(cover),false);
  assert.equal(validManifest(m),true);
 });
+
+import {resolveAssetBudgetParts,baseBytesForPages} from '../reader-model.mjs';
+test('chapter-part accounting remains opt-in for volumes 8 through 10 only',()=>{
+ const v=structuredClone(m.volumes[0]);
+ v.assetBudgetBytes=60_000_000;
+ v.assetBudgetParts=chapterScopes(v).map(s=>({pageIds:s.pages.map(p=>p.id),assetBytesTotal:baseBytesForPages(s.pages)}));
+ for(const id of ['volume-08','volume-09','volume-10']){
+  v.id=id;assert.ok(resolveAssetBudgetParts(v));
+  assert.ok(validManifest({...structuredClone(m),volumes:[v]}));
+ }
+ for(const id of ['volume-07','volume-11']){v.id=id;assert.equal(resolveAssetBudgetParts(v),null);}
+ v.id='volume-10';v.assetBudgetBytes=80_000_000;assert.equal(resolveAssetBudgetParts(v),null);
+ v.assetBudgetBytes=60_000_000;v.assetBudgetParts[0].pageIds.pop();assert.equal(resolveAssetBudgetParts(v),null);
+});

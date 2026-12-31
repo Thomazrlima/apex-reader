@@ -1,6 +1,6 @@
 // Public approved WebP assets may be distributed from an immutable GitHub commit.
 // Exact host, owner, repository, volume and 40-hex revision are mandatory.
-export const MEDIA_REPOSITORIES=Object.freeze({'volume-05':'https://raw.githubusercontent.com/Thomazrlima/apex-reader/','volume-06':'https://raw.githubusercontent.com/Thomazrlima/apex-reader/','volume-07':'https://raw.githubusercontent.com/Thomazrlima/apex-reader/'});
+export const MEDIA_REPOSITORIES=Object.freeze({'volume-05':'https://raw.githubusercontent.com/Thomazrlima/apex-reader/','volume-06':'https://raw.githubusercontent.com/Thomazrlima/apex-reader/','volume-07':'https://raw.githubusercontent.com/Thomazrlima/apex-reader/','volume-08':'https://raw.githubusercontent.com/Thomazrlima/apex-reader/','volume-09':'https://raw.githubusercontent.com/Thomazrlima/apex-reader/','volume-10':'https://raw.githubusercontent.com/Thomazrlima/apex-reader/'});
 const safe=x=>typeof x==='string'&&/^[a-zA-Z0-9_-]+(?:\/[a-zA-Z0-9_.-]+)+$/.test(x)&&!x.split('/').some(p=>p==='.'||p==='..');
 function validOrigin(id,x){const base=MEDIA_REPOSITORIES[id];return Object.hasOwn(MEDIA_REPOSITORIES,id)&&typeof x==='string'&&x.startsWith(base)&&/^[a-f0-9]{40}$/.test(x.slice(base.length));}
 export function validMediaOrigins(origins,volumes){

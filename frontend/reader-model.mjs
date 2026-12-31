@@ -34,9 +34,9 @@ export function validFooter(page,volumeId){
  o.x+o.width<=o.canvasWidth&&o.y+o.height<=o.canvasHeight;
 }
 /** Storage accounting only: never modifies the chapter/page sequence or requests assets.
- * Legacy editions retain their existing volume ceiling. Volume 8 can opt into
+ * Legacy editions retain their existing volume ceiling. Volumes 8, 9 and 10 can opt into
  * <=60 MB contiguous parts, with each locale's overlays checked separately. */
-const partOptIn=v=>v?.id==='volume-08'&&v.assetBudgetBytes===60_000_000;
+const partOptIn=v=>['volume-08','volume-09','volume-10'].includes(v?.id)&&v.assetBudgetBytes===60_000_000;
 export function baseBytesForPages(pages){
  const paths=new Map();
  for(const p of pages){

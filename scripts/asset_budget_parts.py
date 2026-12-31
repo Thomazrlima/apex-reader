@@ -1,4 +1,4 @@
-"""APEX V8: opt-in contiguous chapter-part budgets without touching media.
+"""APEX Volumes 8–10: opt-in contiguous chapter-part budgets without touching media.
 
 Call apply_asset_budget_parts(base, loc) after all localized page entries have
 been inserted and before serializing/hashing manifest/catalog. All previous
@@ -77,8 +77,8 @@ def _scopes(volume):
 
 
 def plan_asset_budget_parts(volume, locale_volumes):
-    if volume["id"] != "volume-08" or volume["assetBudgetBytes"] != CAP:
-        raise ValueError("Contiguous-part budget only authorized for Volume 8 at 60 MB")
+    if volume["id"] not in ("volume-08", "volume-09", "volume-10") or volume["assetBudgetBytes"] != CAP:
+        raise ValueError("Contiguous-part budget only authorized for Volumes 8–10 at 60 MB")
     if set(locale_volumes) != set(LOCALES):
         raise ValueError("All five localized volumes are required")
     pages = volume["pages"]
@@ -169,6 +169,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("source", type=Path, help="Directory containing manifest.json and localization/")
     parser.add_argument("output", type=Path, help="Separate metadata output directory (must not equal source)")
+    parser.add_argument("--volume", default="volume-08", choices=("volume-08", "volume-09", "volume-10"), help="Approved volume to partition (default: volume-08)")
     args = parser.parse_args()
     if args.source.resolve() == args.output.resolve():
         parser.error("Use a separate output directory")
@@ -177,11 +178,11 @@ def main():
     catalog = json.loads((src/"localization/catalog.json").read_bytes())
     locales = {lang: json.loads((src/f"localization/{lang}/manifest.json").read_bytes()) for lang in LOCALES}
     before = deepcopy(base)
-    report = apply_asset_budget_parts(base, locales)
-    # Safety check: only the new V8 field changed; never alter images or existing volumes.
+    report = apply_asset_budget_parts(base, locales, args.volume)
+    # Safety check: only the selected volume field changed; never alter images or existing volumes.
     after = deepcopy(base)
     for data in (before, after):
-        v = next(v for v in data["volumes"] if v["id"] == "volume-08")
+        v = next(v for v in data["volumes"] if v["id"] == args.volume)
         v.pop("assetBudgetParts", None)
     if before != after:
         raise RuntimeError("Unexpected metadata mutation")
